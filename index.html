@@ -361,43 +361,156 @@
             #music-player {
                 position: relative; /* Overrides fixed position */
                 top: auto; right: auto; bottom: auto;
-                width: 90vw; max-width: 400px;
+                width: min(360px, calc(100vw - 24px)); max-width: 400px;
+                padding: 14px;
             }
             #youtube-url-form {
-                flex-direction: column; align-items: stretch;
+                flex-direction: row; align-items: center; gap: 8px;
             }
-            #youtube-url-form button { padding: 10px; }
+            #youtube-url-input { min-width: 0; }
+            #youtube-url-form button { padding: 9px 14px; flex-shrink: 0; }
 
-            /* YouTube player: when minimized on mobile, becomes a small floating pill */
+            /* YouTube player: compact upgraded floating pill on mobile */
             #music-player.minimized {
                 position: fixed !important;
-                bottom: 70px; right: 10px;
-                width: 150px; max-width: none;
-                padding: 8px 14px;
-                border-radius: 30px;
+                bottom: 72px; right: 10px;
+                width: auto; max-width: calc(46vw - 12px);
+                padding: 5px 8px 5px 10px;
+                border-radius: 50px;
                 gap: 0;
                 animation: none;
+                background: rgba(15, 19, 34, 0.86);
+                border: 1px solid rgba(255, 75, 75, 0.35);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            }
+            #music-player .panel-header h4 {
+                display: flex; align-items: center; gap: 7px;
+                font-size: 0.88em; white-space: nowrap;
+            }
+            #music-player.minimized .panel-header {
+                gap: 8px;
             }
             #music-player.minimized .panel-header h4 {
-                font-size: 0.75em;
+                font-size: 0.76em; font-weight: 500; gap: 6px;
+            }
+            #music-player.minimized .desktop-player-suffix {
+                display: none;
             }
             #music-player.minimized .panel-header .control-button {
-                font-size: 0.9rem; width: 24px; height: 24px;
+                font-size: 0.82rem; width: 24px; height: 24px;
+                border-radius: 50%; background: rgba(255, 255, 255, 0.08);
             }
 
-            /* Footer bar: compact to fit all 8 buttons */
+            /* Footer bar: compact glass dock */
             #bottom-controls {
                 width: calc(100% - 20px); left: 10px; bottom: 10px;
                 transform: none; justify-content: space-evenly;
-                padding: 8px 4px; gap: 0;
-                border-radius: 20px;
+                padding: 7px 6px; gap: 0;
+                border-radius: 22px;
+                background: rgba(15, 19, 34, 0.78);
+                backdrop-filter: blur(20px) saturate(145%);
+                -webkit-backdrop-filter: blur(20px) saturate(145%);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.1);
             }
             #bottom-controls .control-button {
                 width: 34px; height: 34px; font-size: 1.1rem; padding: 3px;
+                border-radius: 11px;
+            }
+            #bottom-controls .control-button.active {
+                background: rgba(166, 124, 255, 0.2);
+                box-shadow: 0 0 12px rgba(166, 124, 255, 0.25), inset 0 0 0 1px rgba(166, 124, 255, 0.35);
             }
             .control-label { font-size: 0.5rem; }
             .control-container { gap: 1px; }
-            .ui-panel { width: 90vw; max-width: 500px; }
+
+            /* Upgraded Compact Mobile Panels & Pop-ups */
+            .ui-panel {
+                width: min(355px, calc(100vw - 24px));
+                max-width: calc(100vw - 24px);
+                background: rgba(15, 19, 34, 0.82);
+                backdrop-filter: blur(20px) saturate(145%);
+                -webkit-backdrop-filter: blur(20px) saturate(145%);
+                border: 1px solid rgba(255, 255, 255, 0.13);
+                border-radius: 16px;
+                box-shadow: 0 14px 38px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+                padding: 16px;
+                overflow-x: hidden;
+            }
+            #ambience-panel, #scenes-panel, #pomodoro-panel, #alarm-panel, #todo-panel, #about-panel,
+            #radio-panel, #tracks-panel {
+                bottom: 78px;
+                max-height: calc(100vh - 165px);
+            }
+            #ambience-panel, #scenes-panel {
+                grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+                gap: 10px;
+            }
+            #pomodoro-panel { width: min(315px, calc(100vw - 24px)); }
+            #pomodoro-timer-visual { width: 170px; height: 170px; margin: 6px 0; }
+            #pomodoro-time { font-size: 2.75em; }
+            #alarm-panel, #todo-panel, #about-panel, #radio-panel, #tracks-panel {
+                width: min(355px, calc(100vw - 24px));
+            }
+            /* Fix Reminders (#alarm-panel) overflow & dark clock icon on mobile */
+            #new-alarm-form { display: flex; align-items: center; gap: 6px !important; width: 100%; }
+            #new-alarm-form input { min-width: 0; }
+            #alarm-time-input { flex: 0 0 112px !important; color-scheme: dark; padding: 8px !important; }
+            #alarm-text-input { flex: 1 1 auto !important; padding: 8px 10px !important; }
+            #new-alarm-form button { flex: 0 0 auto; white-space: nowrap; padding: 8px 12px !important; }
+            #youtube-url-input, #new-task-input, #alarm-time-input, #alarm-text-input, #custom-track-input {
+                background: rgba(8, 10, 20, 0.55) !important;
+                border: 1px solid rgba(255, 255, 255, 0.12) !important;
+                border-radius: 9px !important;
+                padding: 8px 10px !important;
+            }
+            #youtube-url-form button, #new-task-form button, #new-alarm-form button, #custom-track-form button {
+                border-radius: 9px !important;
+                font-weight: 500;
+            }
+            .scene-button {
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.09);
+                border-radius: 11px;
+                padding: 11px 6px;
+                font-size: 0.8em;
+            }
+            .scene-button.active {
+                background: linear-gradient(135deg, #a67cff, #8c5cf7);
+                color: #fff;
+            }
+            #radio-panel, #tracks-panel {
+                background: rgba(15, 19, 34, 0.86);
+                backdrop-filter: blur(22px) saturate(145%);
+                border: 1px solid rgba(255, 255, 255, 0.13);
+                box-shadow: 0 14px 40px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+                padding: 0;
+            }
+            #people-counter {
+                background: rgba(15, 19, 34, 0.76);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+            }
+            #tracks-btn {
+                background: rgba(15, 19, 34, 0.76);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+            }
+            #notification {
+                background: rgba(15, 19, 34, 0.88);
+                border: 1px solid rgba(166, 124, 255, 0.35);
+                padding: 10px 18px;
+                font-size: 0.9rem;
+                max-width: calc(100vw - 24px);
+            }
+            .desktop-player-badge {
+                display: inline-flex; align-items: center; justify-content: center;
+                width: 22px; height: 22px; border-radius: 50%; font-size: 0.8em; flex-shrink: 0;
+            }
+            .desktop-player-badge.yt-badge {
+                background: rgba(255, 59, 59, 0.18);
+                color: #ff5c5c;
+                border: 1px solid rgba(255, 59, 59, 0.35);
+            }
         }
         
         @media (max-width: 480px) {
@@ -461,47 +574,144 @@
         }
         .note-color-swatch:hover { transform: scale(1.2); border-color: rgba(255,255,255,0.8); }
 
-        /* --- Weather Widget --- */
+        /* --- Weather Widget (Desktop & Mobile Upgraded) --- */
         #top-right { display: flex; align-items: center; gap: 15px; }
         #weather-widget {
-            display: flex; align-items: center; gap: 10px;
-            background: var(--panel-bg); backdrop-filter: blur(10px);
-            border: 1px solid var(--panel-border); border-radius: 50px;
+            display: flex; align-items: center; gap: 11px;
+            background: rgba(15, 19, 34, 0.72);
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 50px;
             padding: 8px 16px; cursor: pointer;
             transition: all var(--transition-speed) ease; position: relative;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
-        #weather-widget:hover { background: rgba(30, 35, 55, 0.7); border-color: var(--accent-color); }
-        #weather-icon { font-size: 1.4em; line-height: 1; }
-        #weather-temp { font-size: 1em; font-weight: 600; }
-        #weather-city { font-size: 0.7em; font-weight: 300; opacity: 0.8; }
+        #weather-widget:hover {
+            background: rgba(24, 30, 52, 0.85);
+            border-color: rgba(166, 124, 255, 0.55);
+            transform: translateY(-1px);
+        }
+        #weather-icon {
+            font-size: 1.55em; line-height: 1;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+        }
+        #weather-temp { font-size: 1.05em; font-weight: 600; line-height: 1.15; }
+        #weather-city {
+            font-size: 0.72em; font-weight: 300; opacity: 0.78;
+            max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .weather-pill-chevron {
+            display: inline-flex; font-size: 0.72em; opacity: 0.55; margin-left: 2px;
+            transition: transform 0.25s ease, opacity 0.2s ease;
+        }
+        #weather-widget:has(#weather-details.show) .weather-pill-chevron {
+            transform: rotate(180deg); opacity: 0.9;
+        }
         #weather-details {
             display: none; position: absolute; top: calc(100% + 10px); right: 0;
-            background: var(--panel-bg); backdrop-filter: blur(15px);
-            border: 1px solid var(--panel-border); border-radius: 15px;
-            padding: 20px; min-width: 250px; z-index: 25;
+            width: 318px; padding: 18px; z-index: 25;
+            background: rgba(14, 18, 34, 0.9);
+            backdrop-filter: blur(26px) saturate(155%);
+            -webkit-backdrop-filter: blur(26px) saturate(155%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 20px;
+            box-shadow: 0 20px 52px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.12);
             animation: fadeIn 0.3s ease-out;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.37);
+            cursor: default;
         }
         #weather-details.show { display: block; }
-        #weather-details h4 { margin-bottom: 12px; font-weight: 400; color: var(--accent-color); font-size: 0.95em; }
-        .weather-detail-row {
-            display: flex; justify-content: space-between;
-            padding: 6px 0; border-bottom: 1px solid var(--panel-border);
-            font-size: 0.85em;
+        .weather-hero {
+            display: flex; flex-direction: column; gap: 10px;
+            padding-bottom: 14px; margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .weather-detail-row:last-of-type { border-bottom: none; }
+        .weather-hero-top {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        }
+        .weather-hero-location {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 0.85em; font-weight: 500; color: #fff; min-width: 0;
+        }
+        .weather-hero-location i { color: var(--accent-color); font-size: 0.95em; flex-shrink: 0; }
+        .weather-hero-location span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .weather-hero-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .weather-unit-btn,
+        .weather-gps-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.85);
+            border-radius: 50px; height: 26px; padding: 0 9px;
+            font-size: 0.72em; font-weight: 600; font-family: var(--font-family);
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            transition: all 0.2s ease;
+        }
+        .weather-gps-btn { width: 26px; padding: 0; }
+        .weather-unit-btn:hover,
+        .weather-gps-btn:hover {
+            background: rgba(166, 124, 255, 0.22);
+            border-color: rgba(166, 124, 255, 0.5);
+            color: #fff;
+        }
+        .weather-hero-main {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        }
+        .weather-hero-left { display: flex; align-items: center; gap: 10px; }
+        #weather-hero-icon {
+            font-size: 2.5em; line-height: 1;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+        }
+        #weather-hero-temp { font-size: 1.9em; font-weight: 600; line-height: 1; color: #fff; }
+        .weather-hero-right { text-align: right; }
+        #weather-hero-cond { font-size: 0.84em; font-weight: 500; color: var(--accent-color); }
+        #weather-hero-hl { font-size: 0.74em; color: rgba(255, 255, 255, 0.62); margin-top: 2px; }
+        .weather-stats-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+        }
+        .weather-detail-row {
+            display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+            padding: 9px 11px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px; font-size: 0.85em;
+        }
+        .weather-detail-row span:first-child { font-size: 0.78em; opacity: 0.65; }
+        .weather-detail-row span:last-child { font-size: 1.05em; font-weight: 600; color: #fff; }
+        .weather-row-cond { display: none; }
+        .weather-forecast {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+        }
+        .weather-fc-day {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            padding: 8px 6px; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 0.75em;
+        }
+        .weather-fc-name { opacity: 0.68; font-weight: 400; }
+        .weather-fc-icon { font-size: 1.35em; line-height: 1.2; }
+        .weather-fc-temps { font-weight: 600; font-size: 0.92em; color: #fff; }
+        .weather-fc-temps span { font-weight: 400; opacity: 0.58; }
         .weather-search { display: flex; gap: 8px; margin-top: 12px; }
         .weather-search input {
-            flex-grow: 1; background: rgba(0,0,0,0.3);
-            border: 1px solid var(--panel-border); border-radius: 5px;
-            padding: 6px 10px; color: var(--primary-text);
+            flex: 1 1 auto; min-width: 0;
+            background: rgba(8, 10, 20, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px; padding: 8px 11px; color: var(--primary-text);
             font-size: 0.8em; font-family: var(--font-family);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
-        .weather-search input:focus { outline: 1px solid var(--accent-color); }
+        .weather-search input:focus {
+            outline: none; border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(166, 124, 255, 0.22);
+        }
         .weather-search button {
             background: var(--accent-color); border: none; color: white;
-            padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 0.8em;
+            padding: 8px 13px; border-radius: 10px; cursor: pointer;
+            font-size: 0.8em; font-weight: 500; flex-shrink: 0;
+            transition: filter 0.2s ease, transform 0.15s ease;
         }
+        .weather-search button:hover { filter: brightness(1.12); transform: translateY(-1px); }
 
         /* --- Audio Visualizer --- */
         #visualizer-canvas {
@@ -554,6 +764,7 @@
             transform: none;
             gap: 16px; /* Space between album art and controls */
             border-radius: 40px; /* Keep it perfectly rounded */
+            z-index: 15; /* Stay behind pop-up panels (.ui-panel: 20, #radio/tracks-panel: 30) */
         }
         #radio-player-bar.minimized .rp-info,
         #radio-player-bar.minimized .rp-volume-wrap {
@@ -767,32 +978,73 @@
         /* --- Mobile Performance & New Feature Responsive --- */
         @media (max-width: 768px) {
             .sticky-note, #notes-container { display: none !important; }
-            #weather-details { right: auto; left: 50%; transform: translateX(-50%); min-width: 200px; max-width: calc(100vw - 30px); padding: 15px; }
             #visualizer-canvas { height: 100px; bottom: 100px; width: 90vw; }
             .ui-panel, #bottom-controls, #weather-widget, #notification { backdrop-filter: blur(8px); }
-            #weather-widget { padding: 4px 8px; gap: 4px; }
+            /* Compact Mobile Weather Pill & Centered Popover */
+            #weather-widget { padding: 4px 9px; gap: 5px; }
+            #weather-icon { font-size: 1.15em; }
+            #weather-temp { font-size: 0.92em; }
+            #weather-city { font-size: 0.65em; max-width: 68px; }
+            .weather-pill-chevron { font-size: 0.62em; margin-left: 1px; }
+            #weather-details {
+                position: fixed; top: 64px; left: 50%; right: auto;
+                transform: translateX(-50%);
+                width: min(296px, calc(100vw - 24px));
+                max-width: calc(100vw - 24px);
+                max-height: calc(100vh - 96px);
+                overflow-y: auto;
+                padding: 14px; border-radius: 16px; z-index: 60;
+            }
+            .weather-hero { gap: 8px; padding-bottom: 10px; margin-bottom: 10px; }
+            .weather-hero-location { font-size: 0.8em; }
+            .weather-unit-btn, .weather-gps-btn { height: 24px; font-size: 0.68em; }
+            .weather-gps-btn { width: 24px; }
+            #weather-hero-icon { font-size: 2em; }
+            #weather-hero-temp { font-size: 1.55em; }
+            #weather-hero-cond { font-size: 0.78em; }
+            #weather-hero-hl { font-size: 0.68em; }
+            .weather-stats-grid { gap: 6px; }
+            .weather-detail-row { padding: 7px 9px; border-radius: 10px; font-size: 0.8em; }
+            .weather-detail-row span:first-child { font-size: 0.74em; }
+            .weather-detail-row span:last-child { font-size: 0.95em; }
+            .weather-forecast { gap: 6px; margin-top: 8px; }
+            .weather-fc-day { padding: 6px 4px; border-radius: 10px; font-size: 0.7em; }
+            .weather-fc-icon { font-size: 1.18em; }
+            .weather-search { margin-top: 10px; gap: 6px; }
+            .weather-search input { padding: 7px 10px; border-radius: 9px; font-size: 0.78em; }
+            .weather-search button { padding: 7px 12px; border-radius: 9px; font-size: 0.78em; }
             /* Mobile: hide videos entirely, use static wallpapers for performance */
             .bg-video, #scene-preview-canvas { display: none !important; }
             #mobile-bg-image { display: block !important; }
 
-            /* Mobile Radio Player - Clean Single Row */
+            /* Mobile Radio Player - Clean Upgraded Glass Row */
             #radio-player-bar:not(.minimized) {
                 display: flex;
                 align-items: center;
                 width: calc(100% - 20px);
-                bottom: 80px; left: 10px; transform: none;
-                padding: 12px 16px; border-radius: 20px;
-                background: rgba(30, 20, 28, 0.95);
+                height: 64px;
+                bottom: 76px; left: 10px; transform: none;
+                padding: 10px 14px; border-radius: 20px;
+                background: rgba(15, 19, 34, 0.88);
+                backdrop-filter: blur(22px) saturate(145%);
+                -webkit-backdrop-filter: blur(22px) saturate(145%);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
             }
             #radio-player-bar:not(.minimized) .rp-art {
-                width: 40px; height: 40px; font-size: 1.8em; margin-right: 8px;
+                width: 38px; height: 38px; font-size: 1.5em; margin-right: 10px;
+                border-radius: 50%; overflow: hidden;
+                background: rgba(166, 124, 255, 0.14);
+                border: 1px solid rgba(255, 255, 255, 0.12);
             }
+            #radio-player-bar:not(.minimized) .rp-art img { border-radius: 50% !important; }
             #radio-player-bar:not(.minimized) .rp-info {
-                flex: 1; text-align: left; overflow: hidden;
+                flex: 1; text-align: left; overflow: hidden; margin-left: 0;
             }
-            #radio-player-bar:not(.minimized) .rp-title { font-size: 0.8em; margin-bottom: 2px; }
+            #radio-player-bar:not(.minimized) .rp-title { font-size: 0.82em; margin-bottom: 1px; }
+            #radio-player-bar:not(.minimized) .rp-desc { font-size: 0.72em; }
             #radio-player-bar:not(.minimized) .rp-controls {
-                margin-left: 4px; gap: 4px;
+                margin-left: 6px; gap: 4px;
             }
             #radio-player-bar:not(.minimized) .rp-btn {
                 font-size: 1em; padding: 0 2px;
@@ -832,9 +1084,9 @@
                 bottom: 45px; left: 50%;
                 transform: translateX(-50%);
                 width: 36px; height: 120px;
-                background: rgba(30, 20, 28, 0.98);
+                background: rgba(15, 19, 34, 0.96);
                 border-radius: 18px;
-                box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+                box-shadow: 0 8px 24px rgba(0,0,0,0.6);
                 border: 1px solid rgba(255, 255, 255, 0.15);
                 opacity: 0; pointer-events: none;
                 transition: opacity 0.3s;
@@ -861,53 +1113,453 @@
             /* Hide the background visualizer button from footer on mobile */
             .control-container:has(#visualizer-btn) { display: none !important; }
 
-            /* Mobile Radio Player - Minimized Floating Pill (Matches YouTube pill) */
+            /* Mobile Radio & Tracks - Compact Upgraded Floating Mini-Player Pill */
             #radio-player-bar.minimized {
-                bottom: 70px; left: 10px; right: auto; transform: none;
-                padding: 0 16px; border-radius: 30px;
-                width: 150px; height: 36px; box-sizing: border-box;
-                display: flex; align-items: center; justify-content: space-between;
-                gap: 8px; z-index: 90;
+                bottom: 72px; left: 10px; right: auto; transform: none;
+                padding: 4px 7px 4px 5px; border-radius: 50px;
+                width: auto; max-width: calc(54vw - 12px); height: 40px; box-sizing: border-box;
+                display: flex; align-items: center; gap: 7px; z-index: 15;
+                background: rgba(15, 19, 34, 0.86);
+                border: 1px solid rgba(166, 124, 255, 0.34);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
             }
-            #radio-player-bar.minimized::before {
-                content: "Lofi Radio";
-                color: rgba(255, 255, 255, 0.9);
-                font-size: 0.75em;
-                font-weight: 500;
-                white-space: nowrap;
-                pointer-events: none;
-                z-index: 2;
+            #radio-player-bar.minimized .rp-art {
+                display: flex !important;
+                width: 30px; height: 30px; font-size: 1.15em;
+                border-radius: 50%; overflow: hidden; flex-shrink: 0;
+                background: rgba(166, 124, 255, 0.14);
+                border: 1px solid rgba(255, 255, 255, 0.14);
             }
-            /* Hide art, info, play button, shuffle, and volume when minimized on mobile */
-            #radio-player-bar.minimized .rp-art,
+            #radio-player-bar.minimized .rp-art img { border-radius: 50% !important; }
             #radio-player-bar.minimized .rp-info,
-            #radio-player-bar.minimized .rp-play-btn,
+            #radio-player-bar.tracks-mode.minimized .rp-info {
+                display: flex !important; flex: 1; min-width: 36px; max-width: 92px; margin: 0;
+            }
+            #radio-player-bar.minimized .rp-title {
+                font-size: 0.74em; font-weight: 500; margin: 0; color: #fff;
+            }
+            #radio-player-bar.minimized .rp-desc,
+            #radio-player-bar.minimized .rp-timeline-container,
+            #radio-player-bar.minimized #rp-prev,
+            #radio-player-bar.minimized #rp-next,
             #radio-player-bar.minimized #rp-shuffle,
-            #radio-player-bar.minimized .rp-volume-wrap { 
-                display: none !important; 
+            #radio-player-bar.minimized .rp-volume-wrap {
+                display: none !important;
             }
-            #radio-player-bar.minimized .rp-controls { 
-                margin: 0; padding: 0; gap: 16px; position: static; 
-                display: flex; justify-content: flex-end; flex: 1;
-                margin-right: 4px;
+            #radio-player-bar.minimized .rp-controls {
+                margin: 0; padding: 0; gap: 4px; position: static;
+                display: flex; align-items: center; flex-shrink: 0;
             }
-            #radio-player-bar.minimized .rp-btn:not(.rp-minimize-btn) {
-                position: relative; z-index: 10;
+            #radio-player-bar.minimized .rp-play-btn {
+                display: flex !important;
+                width: 28px; height: 28px; font-size: 1em;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
             }
-            #radio-player-bar.minimized .rp-minimize-btn { 
-                position: absolute; inset: 0; width: 100%; height: 100%;
-                cursor: pointer; z-index: 1; background: transparent; border: none;
+            #radio-player-bar.minimized .rp-minimize-btn {
+                width: 24px; height: 24px; margin-left: 0;
+                border-radius: 50%; background: rgba(255, 255, 255, 0.08);
+                color: rgba(255, 255, 255, 0.8); font-size: 0.82em;
             }
-            /* Hide the up arrow completely so it doesn't overlap */
             #radio-player-bar.minimized .rp-minimize-btn i {
-                display: none;
+                display: inline-block;
             }
         }
         @media (max-width: 480px) {
             #weather-icon { font-size: 1em; }
-            #weather-temp { font-size: 1.05em; }
+            #weather-temp { font-size: 0.92em; }
             #weather-city { display: none; }
-            #weather-details { right: auto; left: 80%; transform: translateX(-50%); max-width: 90vw; }
+            #weather-details { top: 58px; width: min(286px, calc(100vw - 20px)); padding: 12px; }
+        }
+        /* Desktop-only elements (hidden on mobile) */
+        .desktop-player-badge { display: none; }
+
+        /* ============================================================
+         * DESKTOP-ONLY UI UPGRADES (769px and above)
+         * Mobile viewways (<= 768px) remain completely untouched.
+         * ============================================================ */
+        @media (min-width: 769px) {
+            /* --- 1. Refined Glassmorphism, Typography & Inputs --- */
+            .ui-panel {
+                background: rgba(15, 19, 34, 0.72);
+                backdrop-filter: blur(22px) saturate(145%);
+                -webkit-backdrop-filter: blur(22px) saturate(145%);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                border-radius: 18px;
+                box-shadow: 0 16px 44px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+                overflow-x: hidden;
+            }
+            .ui-panel::-webkit-scrollbar { width: 5px; }
+            .ui-panel::-webkit-scrollbar-track { background: transparent; }
+            .ui-panel::-webkit-scrollbar-thumb { background: rgba(166, 124, 255, 0.25); border-radius: 10px; }
+            .ui-panel::-webkit-scrollbar-thumb:hover { background: rgba(166, 124, 255, 0.5); }
+
+            /* Slightly bigger, balanced desktop pop-up panels with cleaner dock clearance */
+            #ambience-panel, #scenes-panel, #pomodoro-panel, #alarm-panel, #todo-panel, #about-panel,
+            #radio-panel, #tracks-panel {
+                bottom: 114px;
+            }
+            #ambience-panel { max-width: 555px; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); padding: 22px; }
+            #scenes-panel { max-width: 640px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); padding: 22px; }
+            #pomodoro-panel { width: 335px; padding: 24px; }
+            #pomodoro-timer-visual { width: 210px; height: 210px; }
+            #alarm-panel { width: 395px; padding: 22px; }
+            #todo-panel { width: 360px; padding: 22px; }
+            #about-panel { width: 420px; padding: 24px; }
+            #radio-panel, #tracks-panel { width: 415px; max-height: 58vh; }
+
+            /* Fix Reminders (#alarm-panel) input overflow & dark clock icon */
+            #new-alarm-form {
+                display: flex;
+                align-items: center;
+                gap: 8px !important;
+                width: 100%;
+            }
+            #new-alarm-form input {
+                min-width: 0;
+            }
+            #alarm-time-input {
+                flex: 0 0 128px !important;
+                color-scheme: dark;
+            }
+            #alarm-text-input {
+                flex: 1 1 auto !important;
+            }
+            #new-alarm-form button {
+                flex: 0 0 auto;
+                white-space: nowrap;
+                padding: 9px 14px !important;
+                font-size: 0.85em !important;
+            }
+            #alarm-list {
+                max-height: 185px !important;
+                padding-right: 4px;
+            }
+
+            /* Top Bar Counters & Buttons */
+            #people-counter {
+                background: rgba(15, 19, 34, 0.72);
+                backdrop-filter: blur(18px) saturate(140%);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            }
+            #tracks-btn {
+                background: rgba(15, 19, 34, 0.72);
+                backdrop-filter: blur(14px);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                padding: 5px 14px;
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+            }
+            #tracks-btn:hover, #tracks-btn.active {
+                background: rgba(166, 124, 255, 0.2);
+                border-color: rgba(166, 124, 255, 0.65);
+                box-shadow: 0 6px 20px rgba(166, 124, 255, 0.25);
+            }
+
+            /* Bottom Control Dock */
+            #bottom-controls {
+                background: rgba(15, 19, 34, 0.74);
+                backdrop-filter: blur(24px) saturate(150%);
+                -webkit-backdrop-filter: blur(24px) saturate(150%);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                padding: 10px 22px;
+                gap: 14px;
+                box-shadow: 0 14px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            }
+            #bottom-controls .control-button {
+                border-radius: 14px;
+                transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+            }
+            #bottom-controls .control-container:hover .control-button {
+                background: rgba(255, 255, 255, 0.08);
+                transform: translateY(-3px) scale(1.06);
+            }
+            #bottom-controls .control-button.active {
+                background: rgba(166, 124, 255, 0.18);
+                box-shadow: 0 0 16px rgba(166, 124, 255, 0.28), inset 0 0 0 1px rgba(166, 124, 255, 0.38);
+            }
+
+            /* Pop-up Panels, Cards & Inputs */
+            .scene-button {
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.09);
+                border-radius: 12px;
+                padding: 14px 10px;
+                transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            }
+            .scene-button:hover {
+                transform: translateY(-2px);
+                background: rgba(166, 124, 255, 0.16);
+                border-color: rgba(166, 124, 255, 0.45);
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            }
+            .scene-button.active {
+                background: linear-gradient(135deg, #a67cff, #8c5cf7);
+                color: #fff;
+                border-color: rgba(255, 255, 255, 0.3);
+                box-shadow: 0 6px 20px rgba(166, 124, 255, 0.4);
+            }
+
+            #soundcloud-url-input, #youtube-url-input, #new-task-input,
+            .weather-search input, #alarm-time-input, #alarm-text-input, #custom-track-input {
+                background: rgba(8, 10, 20, 0.55) !important;
+                border: 1px solid rgba(255, 255, 255, 0.12) !important;
+                border-radius: 10px !important;
+                padding: 9px 12px !important;
+                transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+            }
+            #soundcloud-url-input:focus, #youtube-url-input:focus, #new-task-input:focus,
+            .weather-search input:focus, #alarm-time-input:focus, #alarm-text-input:focus, #custom-track-input:focus {
+                outline: none !important;
+                border-color: var(--accent-color) !important;
+                box-shadow: 0 0 0 3px rgba(166, 124, 255, 0.22) !important;
+            }
+            #soundcloud-url-form button, #youtube-url-form button, #new-task-form button,
+            .weather-search button, #new-alarm-form button, #custom-track-form button {
+                border-radius: 10px !important;
+                font-weight: 500;
+                transition: filter 0.2s ease, transform 0.15s ease;
+            }
+            #soundcloud-url-form button:hover, #youtube-url-form button:hover, #new-task-form button:hover,
+            .weather-search button:hover, #new-alarm-form button:hover, #custom-track-form button:hover {
+                filter: brightness(1.12);
+                transform: translateY(-1px);
+            }
+
+            /* Sticky Notes Desktop Polish */
+            .sticky-note {
+                border-radius: 14px;
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                box-shadow: 0 12px 34px rgba(0, 0, 0, 0.34);
+                transition: box-shadow 0.25s ease, transform 0.2s ease;
+            }
+            .sticky-note:hover {
+                box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
+            }
+            .sticky-note-header {
+                border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            }
+
+            /* Notification Pill */
+            #notification {
+                background: rgba(15, 19, 34, 0.85);
+                backdrop-filter: blur(20px);
+                border: 1px solid rgba(166, 124, 255, 0.35);
+                box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+                font-size: 0.98rem;
+                padding: 12px 24px;
+            }
+
+            /* Radio & Tracks Station Panels */
+            #radio-panel, #tracks-panel {
+                background: rgba(15, 19, 34, 0.84);
+                backdrop-filter: blur(24px) saturate(150%);
+                border: 1px solid rgba(255, 255, 255, 0.13);
+                box-shadow: 0 18px 50px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            }
+
+            /* --- 2. Desktop YouTube & SoundCloud Players + Sleek Minimized Pills --- */
+            .desktop-player-badge {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 26px;
+                height: 26px;
+                border-radius: 50%;
+                font-size: 0.88em;
+                flex-shrink: 0;
+            }
+            .desktop-player-badge.sc-badge {
+                background: rgba(255, 85, 0, 0.18);
+                color: #ff7a33;
+                border: 1px solid rgba(255, 85, 0, 0.35);
+            }
+            .desktop-player-badge.yt-badge {
+                background: rgba(255, 59, 59, 0.18);
+                color: #ff5c5c;
+                border: 1px solid rgba(255, 59, 59, 0.35);
+            }
+
+            #soundcloud-sidebar,
+            #music-player {
+                transition: width 0.28s ease, padding 0.28s ease, border-radius 0.28s ease, background 0.28s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+            }
+            #soundcloud-header h4,
+            #youtube-header h4 {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                font-size: 0.95rem;
+                font-weight: 500;
+                letter-spacing: 0.2px;
+                white-space: nowrap;
+            }
+            #soundcloud-toggle-btn,
+            #youtube-toggle-btn {
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.06);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                font-size: 0.95rem;
+                transition: background 0.2s ease, color 0.2s ease, transform 0.25s ease;
+            }
+            #soundcloud-toggle-btn i,
+            #youtube-toggle-btn i {
+                transition: transform 0.28s ease;
+            }
+            #soundcloud-header:hover #soundcloud-toggle-btn,
+            #youtube-header:hover #youtube-toggle-btn {
+                background: rgba(166, 124, 255, 0.2);
+                color: #fff;
+            }
+
+            /* Minimized Desktop Pill State: SoundCloud & YouTube */
+            #soundcloud-sidebar.minimized,
+            #music-player.minimized {
+                width: auto;
+                min-width: 0;
+                padding: 7px 10px 7px 12px;
+                gap: 0;
+                border-radius: 50px;
+                background: rgba(15, 19, 34, 0.8);
+                backdrop-filter: blur(22px) saturate(150%);
+                box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+                overflow: hidden;
+            }
+            #soundcloud-sidebar.minimized {
+                border-color: rgba(255, 110, 40, 0.32);
+            }
+            #soundcloud-sidebar.minimized:hover {
+                border-color: rgba(255, 110, 40, 0.65);
+                background: rgba(22, 26, 46, 0.9);
+                transform: translateY(-50%) translateX(4px);
+            }
+            #music-player.minimized {
+                border-color: rgba(255, 75, 75, 0.32);
+            }
+            #music-player.minimized:hover {
+                border-color: rgba(255, 75, 75, 0.65);
+                background: rgba(22, 26, 46, 0.9);
+                transform: translateY(-2px);
+            }
+            #soundcloud-sidebar.minimized #soundcloud-content,
+            #music-player.minimized #youtube-content {
+                display: none;
+            }
+            #soundcloud-sidebar.minimized .panel-header,
+            #music-player.minimized .panel-header {
+                gap: 12px;
+            }
+            #soundcloud-sidebar.minimized .panel-header h4,
+            #music-player.minimized .panel-header h4 {
+                font-size: 0.84rem;
+                font-weight: 500;
+            }
+            #soundcloud-sidebar.minimized .desktop-player-suffix,
+            #music-player.minimized .desktop-player-suffix {
+                display: none;
+            }
+            #soundcloud-sidebar.minimized #soundcloud-toggle-btn,
+            #music-player.minimized #youtube-toggle-btn {
+                width: 26px;
+                height: 26px;
+                font-size: 0.85rem;
+            }
+            /* SoundCloud JS only toggles .minimized without swapping icon class, so rotate smoothly */
+            #soundcloud-sidebar.minimized #soundcloud-toggle-btn i {
+                transform: rotate(180deg);
+            }
+
+            /* --- 3. Desktop Radio & Tracks Bar + Sleek Minimized Mini-Player --- */
+            #radio-player-bar {
+                background: rgba(15, 19, 34, 0.78);
+                backdrop-filter: blur(24px) saturate(150%);
+                border: 1px solid rgba(255, 255, 255, 0.13);
+                box-shadow: 0 16px 42px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            }
+            #radio-player-bar.minimized {
+                left: 20px;
+                bottom: 20px;
+                transform: none;
+                width: auto;
+                max-width: 320px;
+                height: 52px;
+                padding: 6px 10px 6px 8px;
+                gap: 10px;
+                border-radius: 50px;
+                background: rgba(15, 19, 34, 0.84);
+                border: 1px solid rgba(166, 124, 255, 0.3);
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            }
+            #radio-player-bar.minimized:hover {
+                border-color: rgba(166, 124, 255, 0.6);
+                box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 18px rgba(166, 124, 255, 0.18);
+            }
+            #radio-player-bar.minimized .rp-art {
+                width: 36px;
+                height: 36px;
+                font-size: 1.35em;
+                border-radius: 50%;
+                overflow: hidden;
+                background: rgba(166, 124, 255, 0.14);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+            }
+            #radio-player-bar.minimized .rp-art img {
+                border-radius: 50% !important;
+            }
+            /* Keep compact track/station title visible while hiding heavy clutter */
+            #radio-player-bar.minimized .rp-info,
+            #radio-player-bar.tracks-mode.minimized .rp-info {
+                display: flex;
+                flex: 1;
+                min-width: 60px;
+                max-width: 135px;
+                margin: 0;
+            }
+            #radio-player-bar.minimized .rp-title {
+                font-size: 0.82em;
+                font-weight: 500;
+                margin: 0;
+                color: #fff;
+            }
+            #radio-player-bar.minimized .rp-desc,
+            #radio-player-bar.minimized .rp-timeline-container,
+            #radio-player-bar.minimized #rp-visualizer,
+            #radio-player-bar.minimized .rp-volume-wrap,
+            #radio-player-bar.minimized #rp-shuffle {
+                display: none !important;
+            }
+            #radio-player-bar.minimized .rp-controls {
+                gap: 4px;
+                flex-shrink: 0;
+            }
+            #radio-player-bar.minimized .rp-btn {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                font-size: 0.95em;
+                color: rgba(255, 255, 255, 0.72);
+                transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+            }
+            #radio-player-bar.minimized .rp-btn:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: #fff;
+            }
+            #radio-player-bar.minimized .rp-play-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 1.15em;
+                box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+            }
+            #radio-player-bar.minimized .rp-minimize-btn {
+                margin-left: 2px;
+                background: rgba(255, 255, 255, 0.06);
+                color: rgba(255, 255, 255, 0.75);
+            }
+            #radio-player-bar.minimized .rp-minimize-btn:hover {
+                background: rgba(166, 124, 255, 0.25);
+                color: #fff;
+            }
         }
     </style>
 </head>
@@ -941,12 +1593,38 @@
                     <div id="weather-temp">--°C</div>
                     <div id="weather-city">Loading...</div>
                 </div>
+                <i class="bi bi-chevron-down weather-pill-chevron"></i>
                 <div id="weather-details">
-                    <h4>☁️ Weather Details</h4>
-                    <div class="weather-detail-row"><span>Feels Like</span><span id="weather-feels">--°C</span></div>
-                    <div class="weather-detail-row"><span>Humidity</span><span id="weather-humidity">--%</span></div>
-                    <div class="weather-detail-row"><span>Wind Speed</span><span id="weather-wind">-- km/h</span></div>
-                    <div class="weather-detail-row"><span>Condition</span><span id="weather-condition">--</span></div>
+                    <div class="weather-hero">
+                        <div class="weather-hero-top">
+                            <div class="weather-hero-location">
+                                <i class="bi bi-geo-alt-fill"></i>
+                                <span id="weather-hero-city">Loading...</span>
+                            </div>
+                            <div class="weather-hero-actions">
+                                <button type="button" id="weather-gps-btn" class="weather-gps-btn" title="Use my current location"><i class="bi bi-crosshair"></i></button>
+                                <button type="button" id="weather-unit-toggle" class="weather-unit-btn" title="Switch °C / °F">°C</button>
+                            </div>
+                        </div>
+                        <div class="weather-hero-main">
+                            <div class="weather-hero-left">
+                                <span id="weather-hero-icon">🌤️</span>
+                                <span id="weather-hero-temp">--°</span>
+                            </div>
+                            <div class="weather-hero-right">
+                                <div id="weather-hero-cond">--</div>
+                                <div id="weather-hero-hl">H: --° · L: --°</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="weather-stats-grid">
+                        <div class="weather-detail-row"><span>Feels Like</span><span id="weather-feels">--°C</span></div>
+                        <div class="weather-detail-row"><span>Humidity</span><span id="weather-humidity">--%</span></div>
+                        <div class="weather-detail-row"><span>Wind Speed</span><span id="weather-wind">-- km/h</span></div>
+                        <div class="weather-detail-row weather-row-cond"><span>Condition</span><span id="weather-condition">--</span></div>
+                        <div class="weather-detail-row weather-row-rain"><span>Rain Chance</span><span id="weather-rain">--%</span></div>
+                    </div>
+                    <div class="weather-forecast" id="weather-forecast"></div>
                     <div class="weather-search">
                         <input type="text" id="weather-city-input" placeholder="Search city...">
                         <button id="weather-search-btn">Go</button>
@@ -973,7 +1651,7 @@
         <!-- SoundCloud Player Sidebar (Left) - Hidden on mobile -->
         <div id="soundcloud-sidebar" class="ui-panel active">
             <div id="soundcloud-header" class="panel-header">
-                <h4>SoundCloud Player</h4>
+                <h4><span class="desktop-player-badge sc-badge"><i class="bi bi-cloud-fill"></i></span>SoundCloud<span class="desktop-player-suffix"> Player</span></h4>
                 <button id="soundcloud-toggle-btn" class="control-button" title="Minimize Player">
                     <i class="bi bi-chevron-up"></i>
                 </button>
@@ -990,7 +1668,7 @@
         <!-- YouTube Player -->
         <div id="music-player" class="ui-panel active">
             <div id="youtube-header" class="panel-header">
-                <h4>YouTube Player</h4>
+                <h4><span class="desktop-player-badge yt-badge"><i class="bi bi-youtube"></i></span>YouTube<span class="desktop-player-suffix"> Player</span></h4>
                 <button id="youtube-toggle-btn" class="control-button" title="Minimize Player">
                     <i class="bi bi-chevron-up"></i>
                 </button>
@@ -1828,22 +2506,84 @@
             return { d: info.d, e: isDay ? info.day : info.night };
         }
 
+        let weatherUnit = localStorage.getItem('weatherUnit') || 'C';
+        let lastWeatherState = null;
+
+        function formatTemp(celsius) {
+            if (celsius === null || celsius === undefined || isNaN(celsius)) return '--°' + weatherUnit;
+            const val = weatherUnit === 'F' ? (celsius * 9 / 5) + 32 : celsius;
+            return Math.round(val) + '°' + weatherUnit;
+        }
+        function formatTempShort(celsius) {
+            if (celsius === null || celsius === undefined || isNaN(celsius)) return '--°';
+            const val = weatherUnit === 'F' ? (celsius * 9 / 5) + 32 : celsius;
+            return Math.round(val) + '°';
+        }
+
+        function renderWeatherUI() {
+            if (!lastWeatherState) return;
+            const { c, daily, info, resolvedCity } = lastWeatherState;
+
+            document.getElementById('weather-icon').textContent = info.e;
+            document.getElementById('weather-temp').textContent = formatTemp(c.temperature_2m);
+            document.getElementById('weather-city').textContent = resolvedCity;
+            document.getElementById('weather-feels').textContent = formatTemp(c.apparent_temperature);
+            document.getElementById('weather-humidity').textContent = c.relative_humidity_2m + '%';
+            document.getElementById('weather-wind').textContent = Math.round(c.wind_speed_10m) + ' km/h';
+            document.getElementById('weather-condition').textContent = info.d;
+
+            // Desktop-only enhanced card elements
+            const heroCity = document.getElementById('weather-hero-city');
+            const heroIcon = document.getElementById('weather-hero-icon');
+            const heroTemp = document.getElementById('weather-hero-temp');
+            const heroCond = document.getElementById('weather-hero-cond');
+            const heroHL = document.getElementById('weather-hero-hl');
+            const rainEl = document.getElementById('weather-rain');
+            const unitBtn = document.getElementById('weather-unit-toggle');
+            const fcEl = document.getElementById('weather-forecast');
+
+            if (heroCity) heroCity.textContent = resolvedCity;
+            if (heroIcon) heroIcon.textContent = info.e;
+            if (heroTemp) heroTemp.textContent = formatTempShort(c.temperature_2m);
+            if (heroCond) heroCond.textContent = info.d;
+            if (unitBtn) unitBtn.textContent = '°' + weatherUnit;
+
+            if (daily && daily.time && daily.time.length) {
+                const hi = formatTempShort(daily.temperature_2m_max[0]);
+                const lo = formatTempShort(daily.temperature_2m_min[0]);
+                if (heroHL) heroHL.textContent = `H: ${hi} · L: ${lo}`;
+                if (rainEl) {
+                    const prob = daily.precipitation_probability_max?.[0];
+                    rainEl.textContent = (prob !== null && prob !== undefined) ? `${prob}%` : '--%';
+                }
+                if (fcEl) {
+                    fcEl.innerHTML = daily.time.slice(0, 3).map((dateStr, idx) => {
+                        const dInfo = getWeatherInfo(daily.weather_code[idx], true);
+                        const dayLabel = idx === 0 ? 'Today' : new Date(dateStr + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' });
+                        return `<div class="weather-fc-day">
+                            <span class="weather-fc-name">${dayLabel}</span>
+                            <span class="weather-fc-icon">${dInfo.e}</span>
+                            <span class="weather-fc-temps">${formatTempShort(daily.temperature_2m_max[idx])} <span>${formatTempShort(daily.temperature_2m_min[idx])}</span></span>
+                        </div>`;
+                    }).join('');
+                }
+            }
+        }
+
         async function fetchWeather(lat, lon, cityName = '') {
             try {
-                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day`);
+                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3&timezone=auto`);
                 const data = await res.json();
                 const c = data.current;
                 const isDay = c.is_day === 1;
                 const info = getWeatherInfo(c.weather_code, isDay);
-                document.getElementById('weather-icon').textContent = info.e;
-                document.getElementById('weather-temp').textContent = Math.round(c.temperature_2m) + '°C';
-                document.getElementById('weather-city').textContent = cityName || 'Your Location';
-                document.getElementById('weather-feels').textContent = Math.round(c.apparent_temperature) + '°C';
-                document.getElementById('weather-humidity').textContent = c.relative_humidity_2m + '%';
-                document.getElementById('weather-wind').textContent = Math.round(c.wind_speed_10m) + ' km/h';
-                document.getElementById('weather-condition').textContent = info.d;
+                const tzCity = data.timezone && data.timezone.includes('/') ? data.timezone.split('/').pop().replace(/_/g, ' ') : '';
+                const resolvedCity = cityName || tzCity || 'Your Location';
+
+                lastWeatherState = { c, daily: data.daily, info, resolvedCity, lat, lon };
+                renderWeatherUI();
             } catch(e) {
-                document.getElementById('weather-temp').textContent = '--°C';
+                document.getElementById('weather-temp').textContent = '--°' + weatherUnit;
                 document.getElementById('weather-city').textContent = 'Unavailable';
             }
         }
@@ -1855,22 +2595,37 @@
                     const c = data.results[0];
                     fetchWeather(c.latitude, c.longitude, c.name);
                     localStorage.setItem('weatherCity', JSON.stringify({name:c.name, lat:c.latitude, lon:c.longitude}));
+                } else {
+                    showNotification('City not found', '🔍');
                 }
             } catch(e) { console.error('City search failed:', e); }
         }
-        function initWeather() {
-            const saved = JSON.parse(localStorage.getItem('weatherCity'));
-            if (saved) { fetchWeather(saved.lat, saved.lon, saved.name); }
-            else if (navigator.geolocation) {
+        function loadGpsOrDefaultWeather() {
+            if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
                     pos => fetchWeather(pos.coords.latitude, pos.coords.longitude),
                     () => fetchWeather(28.6139, 77.2090, 'New Delhi')
                 );
             } else { fetchWeather(28.6139, 77.2090, 'New Delhi'); }
+        }
+        function initWeather() {
+            const saved = JSON.parse(localStorage.getItem('weatherCity'));
+            if (saved) { fetchWeather(saved.lat, saved.lon, saved.name); }
+            else { loadGpsOrDefaultWeather(); }
 
             document.getElementById('weather-widget').addEventListener('click', (e) => {
-                if (e.target.closest('.weather-search')) return;
+                if (e.target.closest('#weather-details')) return;
                 document.getElementById('weather-details').classList.toggle('show');
+            });
+            document.getElementById('weather-unit-toggle')?.addEventListener('click', () => {
+                weatherUnit = weatherUnit === 'C' ? 'F' : 'C';
+                localStorage.setItem('weatherUnit', weatherUnit);
+                renderWeatherUI();
+            });
+            document.getElementById('weather-gps-btn')?.addEventListener('click', () => {
+                localStorage.removeItem('weatherCity');
+                loadGpsOrDefaultWeather();
+                showNotification('Using current location', '📍');
             });
             document.getElementById('weather-search-btn').addEventListener('click', () => {
                 const city = document.getElementById('weather-city-input').value.trim();
@@ -1887,6 +2642,7 @@
             setInterval(() => {
                 const s = JSON.parse(localStorage.getItem('weatherCity'));
                 if (s) fetchWeather(s.lat, s.lon, s.name);
+                else if (lastWeatherState) fetchWeather(lastWeatherState.lat, lastWeatherState.lon, lastWeatherState.resolvedCity);
             }, 300000);
         }
 
@@ -1917,9 +2673,9 @@
 
         function createNote(data = null) {
             const container = document.getElementById('sticky-notes-container');
-            // Limit to 10 notes max
-            if (!data && container.querySelectorAll('.sticky-note').length >= 10) {
-                showNotification('Max 10 notes allowed!', '📝'); return;
+            // Limit to 25 notes max
+            if (!data && container.querySelectorAll('.sticky-note').length >= 25) {
+                showNotification('Max 25 notes allowed!', '📝'); return;
             }
             const id = data?.id || 'note-' + Date.now();
             const colorIndex = data?.colorIndex || 0;
