@@ -529,11 +529,16 @@
             color: rgba(255, 255, 255, 0.88);
         }
         .about-feature-card span:first-child { font-size: 1.15em; line-height: 1.1; flex-shrink: 0; }
-        .about-shortcuts {
+        .about-shortcuts,
+        .about-ai-info {
             display: none; /* Desktop only */
             padding: 10px 12px; border-radius: 12px;
             background: rgba(166, 124, 255, 0.07);
             border: 1px solid rgba(166, 124, 255, 0.2);
+        }
+        .about-ai-info {
+            font-size: 0.76em; line-height: 1.5;
+            color: rgba(255, 255, 255, 0.8);
         }
         .about-section-label {
             font-size: 0.74em; font-weight: 600; text-transform: uppercase;
@@ -797,15 +802,17 @@
         /* --- Sticky Notes --- */
         #sticky-notes-container {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 12;
+            pointer-events: none; z-index: 12; isolation: isolate;
         }
         .sticky-note {
-            position: absolute; width: 220px; min-height: 150px;
+            position: absolute; width: 220px; min-width: 185px; min-height: 135px;
+            max-width: min(620px, calc(100vw - 24px));
+            max-height: calc(100vh - 80px);
             border-radius: 12px; pointer-events: auto;
             display: flex; flex-direction: column;
             box-shadow: 0 8px 32px rgba(0,0,0,0.3);
             transition: box-shadow var(--transition-speed) ease;
-            overflow: hidden; z-index: 12;
+            overflow: hidden; z-index: 1;
         }
         .sticky-note:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.5); }
         .sticky-note-header {
@@ -837,7 +844,8 @@
         .sticky-note-heading::placeholder { color: inherit; opacity: 0.45; }
         .sticky-note.has-heading .sticky-note-heading { display: block; }
         .sticky-note.minimized {
-            min-height: 0; height: auto; width: 205px; border-radius: 50px;
+            min-height: 0 !important; min-width: 0 !important;
+            height: auto !important; width: 205px !important; border-radius: 50px;
         }
         .sticky-note.minimized .sticky-note-header {
             border-bottom: none; padding: 8px 12px;
@@ -845,15 +853,27 @@
         .sticky-note.minimized .sticky-note-title { opacity: 0.92; }
         .sticky-note.minimized .sticky-note-heading,
         .sticky-note.minimized .sticky-note-body,
-        .sticky-note.minimized .note-color-picker {
+        .sticky-note.minimized .note-color-picker,
+        .sticky-note.minimized .note-resize-handle {
             display: none !important;
         }
         .sticky-note-body {
-            flex-grow: 1; padding: 12px; outline: none;
+            flex: 1 1 auto; padding: 12px 14px 16px 12px; outline: none;
             font-family: var(--font-family); font-size: 0.85em;
-            line-height: 1.6; min-height: 100px; overflow-y: auto;
-            word-wrap: break-word;
+            line-height: 1.6; min-height: 85px; overflow-y: auto;
+            word-wrap: break-word; overflow-wrap: break-word;
         }
+        .sticky-note-body::-webkit-scrollbar { width: 4px; }
+        .sticky-note-body::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.32); border-radius: 4px; }
+        .note-resize-handle {
+            position: absolute; right: 2px; bottom: 2px;
+            width: 16px; height: 16px; cursor: nwse-resize;
+            opacity: 0.32; transition: opacity 0.18s ease;
+            background: linear-gradient(135deg, transparent 45%, currentColor 45%, currentColor 55%, transparent 55%, transparent 72%, currentColor 72%, currentColor 82%, transparent 82%);
+            border-bottom-right-radius: 10px; touch-action: none;
+        }
+        .sticky-note:hover .note-resize-handle { opacity: 0.65; }
+        .note-resize-handle:hover { opacity: 1 !important; }
         .note-color-picker {
             display: none; position: absolute; top: 36px; right: 8px;
             background: rgba(20,25,40,0.95); backdrop-filter: blur(10px);
@@ -1023,6 +1043,7 @@
         }
         #visualizer-canvas.hidden { opacity: 0; }
         #visualizer-style-pill { display: none; }
+        .pc-ai-only, #ai-btn, #ai-panel, .note-ai-menu { display: none; }
 
         /* --- Lofi Radio: Pill-Shaped Music Player --- */
         #radio-player-bar {
@@ -1501,7 +1522,8 @@
             #alarm-panel { width: 395px; padding: 22px; }
             #todo-panel { width: 360px; padding: 22px; }
             #about-panel { width: 430px; padding: 24px; }
-            .about-shortcuts { display: block; }
+            .about-shortcuts,
+            .about-ai-info { display: block; }
 
             /* Desktop Visualizer Positioning & Style Pill */
             body:has(#radio-player-bar.active:not(.minimized)) #visualizer-canvas {
@@ -1907,6 +1929,252 @@
                 background: rgba(166, 124, 255, 0.25);
                 color: #fff;
             }
+            /* --- 4. PC-Only Local AI (Magic ToDo, Brain-Dump, Vibe DJ, Note Helper) --- */
+            .pc-ai-only { display: inline-flex; }
+            #ai-btn {
+                display: inline-flex; align-items: center; gap: 6px;
+                background: linear-gradient(135deg, rgba(166, 124, 255, 0.2), rgba(99, 102, 241, 0.16));
+                border: 1px solid rgba(166, 124, 255, 0.38);
+                border-radius: 50px; padding: 5px 14px; font-size: 0.8em;
+                cursor: pointer; transition: all var(--transition-speed);
+                color: #fff; white-space: nowrap; font-family: var(--font-family);
+                backdrop-filter: blur(14px);
+                box-shadow: 0 6px 18px rgba(166, 124, 255, 0.2);
+            }
+            #ai-btn:hover, #ai-btn.active {
+                background: linear-gradient(135deg, rgba(166, 124, 255, 0.35), rgba(99, 102, 241, 0.28));
+                border-color: rgba(196, 168, 255, 0.78);
+                box-shadow: 0 6px 22px rgba(166, 124, 255, 0.38);
+                transform: translateY(-1px);
+            }
+            #ai-btn .ai-status-dot {
+                width: 7px; height: 7px; border-radius: 50%;
+                background: rgba(255, 255, 255, 0.35); flex-shrink: 0;
+            }
+            #ai-btn .ai-status-dot.ready { background: #4cd964; box-shadow: 0 0 8px rgba(76, 217, 100, 0.8); }
+            #ai-btn .ai-status-dot.loading { background: #facc15; animation: rpPulse 1s infinite; }
+
+            #todo-panel { width: 398px; }
+            .todo-ai-toolbar.pc-ai-only {
+                display: flex; align-items: center; justify-content: space-between; gap: 8px;
+                padding: 7px 10px; border-radius: 10px;
+                background: rgba(166, 124, 255, 0.08);
+                border: 1px solid rgba(166, 124, 255, 0.2);
+                font-size: 0.74em;
+            }
+            .todo-spice-label { color: rgba(255, 255, 255, 0.76); white-space: nowrap; }
+            .todo-spice-pills { display: flex; gap: 4px; }
+            .spice-btn {
+                background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+                color: rgba(255, 255, 255, 0.78); border-radius: 50px; padding: 2px 8px;
+                font-size: 0.92em; font-family: var(--font-family); cursor: pointer;
+                transition: all 0.18s ease;
+            }
+            .spice-btn:hover { border-color: var(--accent-color); color: #fff; }
+            .spice-btn.active {
+                background: var(--accent-color); border-color: var(--accent-color);
+                color: #fff; font-weight: 600;
+            }
+            #todo-list li.todo-task-item {
+                flex-direction: column; align-items: stretch; gap: 6px; padding: 9px 6px;
+            }
+            .todo-task-row {
+                display: flex; align-items: center; gap: 8px; width: 100%;
+            }
+            .todo-task-row > span.todo-task-text { flex: 1; min-width: 0; word-break: break-word; font-size: 0.9em; }
+            .todo-task-item.completed .todo-task-row > span.todo-task-text {
+                text-decoration: line-through; opacity: 0.6;
+            }
+            .todo-task-actions {
+                display: flex; align-items: center; gap: 4px; flex-shrink: 0;
+            }
+            .todo-est-badge {
+                font-size: 0.68em; padding: 2px 6px; border-radius: 50px;
+                background: rgba(125, 211, 252, 0.14); color: #93c5fd;
+                border: 1px solid rgba(125, 211, 252, 0.28); cursor: pointer;
+                white-space: nowrap; font-family: var(--font-family);
+            }
+            .todo-est-badge:hover { background: rgba(125, 211, 252, 0.26); color: #fff; }
+            .todo-ai-btn, .todo-sub-toggle {
+                background: none; border: none; color: rgba(200, 175, 255, 0.8);
+                cursor: pointer; padding: 3px 5px; border-radius: 6px; font-size: 0.92em;
+                transition: background 0.18s, color 0.18s, transform 0.18s;
+                display: inline-flex; align-items: center; justify-content: center;
+            }
+            .todo-ai-btn:hover, .todo-sub-toggle:hover {
+                background: rgba(166, 124, 255, 0.22); color: #fff;
+            }
+            .todo-ai-btn.spinning i { animation: aiSpin 0.9s linear infinite; display: inline-block; }
+            @keyframes aiSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+            #todo-list li.todo-task-item .delete-task { margin-left: 0; visibility: hidden; }
+            #todo-list li.todo-task-item:hover .delete-task { visibility: visible; }
+            .todo-subtasks {
+                list-style: none; padding: 4px 0 2px 22px; margin: 0;
+                display: flex; flex-direction: column; gap: 4px;
+                border-left: 1px solid rgba(166, 124, 255, 0.28); margin-left: 7px;
+            }
+            .todo-subtasks.collapsed { display: none; }
+            .todo-subtasks li {
+                display: flex !important; align-items: center; gap: 7px;
+                padding: 3px 6px !important; border-bottom: none !important;
+                font-size: 0.8em; border-radius: 7px;
+                background: rgba(255, 255, 255, 0.03);
+            }
+            .todo-subtasks li:hover { background: rgba(255, 255, 255, 0.07); }
+            .todo-subtasks li span { flex: 1; min-width: 0; word-break: break-word; }
+            .todo-subtasks li.completed span { text-decoration: line-through; opacity: 0.55; }
+            .todo-sub-del {
+                background: none; border: none; color: rgba(255, 110, 110, 0.65);
+                cursor: pointer; font-size: 0.95em; padding: 0 3px;
+            }
+            .todo-sub-del:hover { color: #ff6b6b; }
+
+            /* AI Desk Panel */
+            #ai-panel {
+                display: none;
+                bottom: 114px; left: 50%; transform: translateX(-50%);
+                width: 440px; max-height: 74vh; padding: 20px; gap: 12px;
+                overflow-y: auto; overflow-x: hidden;
+            }
+            #ai-panel.active { display: flex; }
+            .ai-panel-header {
+                display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            }
+            .ai-panel-header h3 {
+                margin: 0; font-size: 1.08em; font-weight: 600; color: #fff;
+                display: flex; align-items: center; gap: 8px;
+            }
+            .ai-panel-header h3 i { color: var(--accent-color); }
+            .ai-engine-card {
+                padding: 11px 12px; border-radius: 13px;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                display: flex; flex-direction: column; gap: 8px;
+                font-size: 0.78em;
+            }
+            .ai-engine-row {
+                display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            }
+            .ai-engine-badge {
+                display: inline-flex; align-items: center; gap: 6px;
+                font-weight: 500; color: rgba(255, 255, 255, 0.92);
+            }
+            .ai-browser-pill {
+                font-size: 0.85em; padding: 2px 8px; border-radius: 50px;
+                background: rgba(166, 124, 255, 0.16); color: #d8c2ff;
+                border: 1px solid rgba(166, 124, 255, 0.3); white-space: nowrap;
+            }
+            .ai-engine-note {
+                color: rgba(255, 255, 255, 0.6); font-size: 0.9em; line-height: 1.4;
+            }
+            .ai-offline-controls {
+                display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+            }
+            #ai-model-select {
+                flex: 1; min-width: 150px;
+                background: rgba(8, 10, 20, 0.65); color: var(--primary-text);
+                border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px;
+                padding: 5px 8px; font-family: var(--font-family); font-size: 0.92em;
+                color-scheme: dark; outline: none;
+            }
+            .ai-action-btn {
+                background: var(--accent-color); border: none; color: #fff;
+                border-radius: 8px; padding: 6px 12px; font-size: 0.92em;
+                font-family: var(--font-family); font-weight: 500; cursor: pointer;
+                white-space: nowrap; transition: filter 0.2s, transform 0.15s;
+            }
+            .ai-action-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+            .ai-action-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+            .ai-action-btn.danger {
+                background: rgba(255, 85, 85, 0.2); border: 1px solid rgba(255, 85, 85, 0.4);
+                color: #ffb3b3;
+            }
+            .ai-progress-wrap {
+                display: none; flex-direction: column; gap: 4px;
+            }
+            .ai-progress-wrap.show { display: flex; }
+            .ai-progress-bar {
+                width: 100%; height: 6px; border-radius: 50px;
+                background: rgba(255, 255, 255, 0.1); overflow: hidden;
+            }
+            .ai-progress-fill {
+                width: 0%; height: 100%; border-radius: 50px;
+                background: linear-gradient(90deg, #a67cff, #7dd3fc);
+                transition: width 0.25s ease;
+            }
+            .ai-progress-text {
+                font-size: 0.86em; color: rgba(255, 255, 255, 0.68);
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            }
+            .ai-tabs {
+                display: flex; gap: 6px;
+                background: rgba(255, 255, 255, 0.04); padding: 4px; border-radius: 11px;
+                border: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            .ai-tab-btn {
+                flex: 1; background: transparent; border: none; color: rgba(255, 255, 255, 0.72);
+                padding: 6px 8px; border-radius: 8px; font-family: var(--font-family);
+                font-size: 0.78em; font-weight: 500; cursor: pointer; transition: all 0.2s;
+            }
+            .ai-tab-btn.active {
+                background: rgba(166, 124, 255, 0.24); color: #fff;
+                box-shadow: inset 0 0 0 1px rgba(166, 124, 255, 0.4);
+            }
+            .ai-tab-pane { display: none; flex-direction: column; gap: 8px; }
+            .ai-tab-pane.active { display: flex; }
+            .ai-textarea, .ai-input {
+                width: 100%; background: rgba(8, 10, 20, 0.55);
+                border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px;
+                padding: 9px 12px; color: var(--primary-text);
+                font-family: var(--font-family); font-size: 0.82em; outline: none;
+                resize: vertical;
+            }
+            .ai-textarea:focus, .ai-input:focus {
+                border-color: var(--accent-color);
+                box-shadow: 0 0 0 3px rgba(166, 124, 255, 0.2);
+            }
+            .ai-result-box {
+                display: none; padding: 9px 11px; border-radius: 10px;
+                background: rgba(166, 124, 255, 0.08);
+                border: 1px solid rgba(166, 124, 255, 0.24);
+                font-size: 0.78em; line-height: 1.5; color: rgba(255, 255, 255, 0.9);
+            }
+            .ai-result-box.show { display: block; }
+            .ai-vibe-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+            .ai-chip {
+                background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+                color: rgba(255, 255, 255, 0.78); border-radius: 50px; padding: 3px 9px;
+                font-size: 0.72em; font-family: var(--font-family); cursor: pointer;
+                transition: all 0.18s;
+            }
+            .ai-chip:hover { border-color: var(--accent-color); color: #fff; background: rgba(166, 124, 255, 0.15); }
+            .ai-privacy-foot {
+                font-size: 0.7em; color: rgba(255, 255, 255, 0.48); text-align: center;
+                line-height: 1.4;
+            }
+
+            /* Sticky Note AI Menu */
+            .note-ai-menu {
+                display: none; position: absolute; top: 34px; right: 8px;
+                background: rgba(15, 19, 34, 0.96); backdrop-filter: blur(14px);
+                border: 1px solid rgba(166, 124, 255, 0.35); border-radius: 10px;
+                padding: 5px; flex-direction: column; gap: 2px;
+                width: 150px; z-index: 16; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+            }
+            .note-ai-menu.show { display: flex; }
+            .note-ai-menu button {
+                background: transparent; border: none; color: #e8e8ff;
+                text-align: left; padding: 6px 8px; border-radius: 7px;
+                font-family: var(--font-family); font-size: 0.76em; cursor: pointer;
+                display: flex; align-items: center; gap: 6px; transition: background 0.15s;
+            }
+            .note-ai-menu button:hover { background: rgba(166, 124, 255, 0.25); color: #fff; }
+        }
+        /* Strictly hide all PC-only AI UI on mobile & base before media query */
+        @media (max-width: 768px) {
+            .pc-ai-only, #ai-btn, #ai-panel, .todo-ai-toolbar, .todo-ai-btn, .todo-subtasks, .todo-est-badge, .note-ai-btn, .note-ai-menu {
+                display: none !important;
+            }
         }
     </style>
 </head>
@@ -1987,6 +2255,11 @@
                     <span class="online-label">online</span>
                 </div>
                 <div class="top-quick-pills">
+                    <button type="button" id="ai-btn" class="pc-ai-only" title="Local AI Assistant (PC Only)">
+                        <span class="ai-status-dot" id="ai-btn-dot"></span>
+                        <i class="bi bi-stars"></i>
+                        <span>AI</span>
+                    </button>
                     <button type="button" id="zen-btn" title="Zen Mode — Hide UI (H)">
                         <i class="bi bi-eye-slash"></i>
                         <span>Zen</span>
@@ -2205,11 +2478,73 @@
             <span id="todo-counter">0/0</span>
             <button type="button" id="clear-done-tasks" disabled>Clear Done</button>
         </div>
+        <div class="todo-ai-toolbar pc-ai-only" title="Break tasks into calm, bite-sized steps">
+            <span class="todo-spice-label">☕ Soft Steps</span>
+            <div class="todo-spice-pills" id="todo-spice-pills">
+                <button type="button" class="spice-btn" data-spice="1" title="Light (3 steps)">☕</button>
+                <button type="button" class="spice-btn active" data-spice="2" title="Chill (4-5 steps)">☕☕</button>
+                <button type="button" class="spice-btn" data-spice="3" title="Deep (6-7 tiny steps)">☕☕☕</button>
+            </div>
+        </div>
         <ul id="todo-list"></ul>
         <form id="new-task-form">
             <input type="text" id="new-task-input" placeholder="Add a new task..." autocomplete="off">
             <button type="submit" title="Add Task"><i class="bi bi-plus-lg"></i></button>
         </form>
+    </div>
+    <!-- PC-Only Local AI Panel -->
+    <div id="ai-panel" class="ui-panel pc-ai-only">
+        <div class="ai-panel-header">
+            <h3><i class="bi bi-stars"></i> Lofi AI</h3>
+            <button type="button" class="radio-panel-close" id="ai-panel-close" title="Close"><i class="bi bi-x-lg"></i></button>
+        </div>
+
+        <div class="ai-engine-card">
+            <div class="ai-engine-row">
+                <span class="ai-engine-badge"><span class="ai-status-dot" id="ai-engine-dot"></span> <span id="ai-engine-status">Checking…</span></span>
+                <span class="ai-browser-pill" id="ai-browser-pill">PC</span>
+            </div>
+            <div class="ai-engine-note" id="ai-engine-note" style="display:none;"></div>
+            <div class="ai-offline-controls" id="ai-offline-controls" style="display:none;">
+                <select id="ai-model-select" title="Choose offline AI model">
+                    <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC" selected>Smart · Qwen 2.5 1.5B (~900 MB)</option>
+                    <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Super Smart · Llama 3.2 3B (~1.8 GB)</option>
+                </select>
+                <button type="button" class="ai-action-btn" id="ai-download-btn">Download Offline AI</button>
+                <button type="button" class="ai-action-btn danger" id="ai-delete-btn" style="display:none;">Delete Cache</button>
+            </div>
+            <div class="ai-progress-wrap" id="ai-progress-wrap">
+                <div class="ai-progress-bar"><div class="ai-progress-fill" id="ai-progress-fill"></div></div>
+                <div class="ai-progress-text" id="ai-progress-text">Preparing…</div>
+            </div>
+        </div>
+
+        <div class="ai-tabs">
+            <button type="button" class="ai-tab-btn active" data-ai-tab="braindump">🧠 Brain-Dump</button>
+            <button type="button" class="ai-tab-btn" data-ai-tab="vibedj">🎧 Vibe DJ</button>
+        </div>
+
+        <div class="ai-tab-pane active" id="ai-tab-braindump">
+            <textarea class="ai-textarea" id="ai-braindump-input" rows="3" placeholder="Paste messy thoughts… e.g. Finish physics chapter tonight, submit assignment tomorrow at 6pm, drink water at 5pm"></textarea>
+            <button type="button" class="ai-action-btn" id="ai-braindump-btn">✨ Extract Tasks &amp; Reminders</button>
+            <div class="ai-result-box" id="ai-braindump-result"></div>
+        </div>
+
+        <div class="ai-tab-pane" id="ai-tab-vibedj">
+            <input type="text" class="ai-input" id="ai-vibedj-input" placeholder="Describe your vibe… e.g. rainy midnight coding">
+            <div class="ai-vibe-chips">
+                <button type="button" class="ai-chip" data-vibe="rainy late night coding">🌧️ Midnight coding</button>
+                <button type="button" class="ai-chip" data-vibe="cozy coffee shop study">☕ Café study</button>
+                <button type="button" class="ai-chip" data-vibe="peaceful sunny morning reading">☀️ Morning reading</button>
+                <button type="button" class="ai-chip" data-vibe="campfire forest relaxing sleep">🏕️ Campfire sleep</button>
+            </div>
+            <button type="button" class="ai-action-btn" id="ai-vibedj-btn">✨ Set My Vibe</button>
+            <div class="ai-result-box" id="ai-vibedj-result"></div>
+        </div>
+
+        <div class="ai-privacy-foot">
+            🔒 Private · Details in About
+        </div>
     </div>
     <div id="about-panel" class="ui-panel">
         <div class="about-hero">
@@ -2237,6 +2572,10 @@
                 <div class="about-shortcut-item"><span>Fullscreen</span><kbd>F</kbd></div>
                 <div class="about-shortcut-item"><span>Close / Exit</span><kbd>Esc</kbd></div>
             </div>
+        </div>
+        <div class="about-ai-info">
+            <div class="about-section-label">✨ Lofi AI</div>
+            Runs 100% free and locally inside your browser with no API keys or servers. Uses Chrome Built-in AI (Gemini Nano) automatically when available, or an optional offline WebGPU model on other PC browsers — and stops immediately when you close this tab.
         </div>
         <div class="about-mission">
             <div class="about-section-label">🌌 Our Mission</div>
@@ -2817,6 +3156,9 @@
             about: { btn: document.getElementById('about-btn'), panel: document.getElementById('about-panel') },
             tracks: { btn: document.getElementById('tracks-btn'), panel: document.getElementById('tracks-panel') }
         };
+        if (!isMobile && document.getElementById('ai-btn') && document.getElementById('ai-panel')) {
+            panels.ai = { btn: document.getElementById('ai-btn'), panel: document.getElementById('ai-panel') };
+        }
 
         function closeAllPanels() {
             Object.values(panels).forEach(p => { p.panel.classList.remove('active'); p.btn.classList.remove('active'); });
@@ -2866,7 +3208,7 @@
             if (!e.target.isConnected) return; // Ignore clicks on elements just re-rendered inside a panel
             const hasOpenPanel = Object.values(panels).some(p => p.panel.classList.contains('active'));
             if (!hasOpenPanel) return;
-            if (e.target.closest('.ui-panel, #radio-panel, #tracks-panel, #bottom-controls, #tracks-btn, #zen-btn, #weather-widget, #visualizer-style-pill')) return;
+            if (e.target.closest('.ui-panel, #radio-panel, #tracks-panel, #bottom-controls, #tracks-btn, #zen-btn, #ai-btn, #ai-panel, #weather-widget, #visualizer-style-pill')) return;
             closeAllPanels();
         });
 
@@ -2965,13 +3307,43 @@
                 breakDuration = workDuration >= 50 ? 10 : (workDuration > 10 ? 5 : 2); resetPomo();
             }
         });
+        window.startFocusWithMinutes = (mins) => {
+            const clamped = Math.max(5, Math.min(120, Math.round(mins) || 25));
+            workDuration = clamped;
+            breakDuration = workDuration >= 50 ? 10 : (workDuration > 10 ? 5 : 2);
+            pomoSessionSelector.querySelectorAll('button').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.minutes, 10) === workDuration);
+            });
+            resetPomo();
+            startPomo();
+            Object.values(panels).forEach(p => { p.panel.classList.remove('active'); p.btn.classList.remove('active'); });
+            panels.pomodoro.panel.classList.add('active');
+            panels.pomodoro.btn.classList.add('active');
+            showNotification(`Focus timer started: ${clamped} min`, '⏲️');
+        };
         
-        // To-Do List Logic (with localStorage + XSS-safe rendering)
+        // To-Do List Logic (with localStorage + XSS-safe rendering + PC Magic ToDo Subtasks)
         const todoList = document.getElementById('todo-list');
         const newTaskForm = document.getElementById('new-task-form');
         const newTaskInput = document.getElementById('new-task-input');
         const todoCounterEl = document.getElementById('todo-counter');
         const clearDoneBtn = document.getElementById('clear-done-tasks');
+        let magicTodoSpice = parseInt(localStorage.getItem('magicTodoSpice') || '2', 10);
+        if (![1, 2, 3].includes(magicTodoSpice)) magicTodoSpice = 2;
+        const spicePillsEl = document.getElementById('todo-spice-pills');
+        if (spicePillsEl) {
+            spicePillsEl.querySelectorAll('.spice-btn').forEach(b => {
+                b.classList.toggle('active', parseInt(b.dataset.spice, 10) === magicTodoSpice);
+            });
+            spicePillsEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('.spice-btn');
+                if (!btn) return;
+                magicTodoSpice = parseInt(btn.dataset.spice, 10);
+                localStorage.setItem('magicTodoSpice', String(magicTodoSpice));
+                spicePillsEl.querySelectorAll('.spice-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        }
         let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
         function saveTasks() { localStorage.setItem('tasks', JSON.stringify(tasks)); }
         function renderTasks() {
@@ -2983,20 +3355,109 @@
                 todoList.appendChild(empty);
             } else {
                 tasks.forEach((task, index) => {
+                    if (isMobile) {
+                        const li = document.createElement('li');
+                        if (task.completed) li.className = 'completed';
+                        const cb = document.createElement('input');
+                        cb.type = 'checkbox';
+                        cb.checked = !!task.completed;
+                        cb.dataset.index = index;
+                        const span = document.createElement('span');
+                        span.textContent = task.text;
+                        const delBtn = document.createElement('button');
+                        delBtn.className = 'delete-task';
+                        delBtn.dataset.index = index;
+                        delBtn.title = 'Delete Task';
+                        delBtn.innerHTML = '<i class="bi bi-trash"></i>';
+                        li.append(cb, span, delBtn);
+                        todoList.appendChild(li);
+                        return;
+                    }
+
+                    // PC view with Magic ToDo subtasks, estimate badge, and break-down button
                     const li = document.createElement('li');
-                    if (task.completed) li.className = 'completed';
+                    li.className = 'todo-task-item' + (task.completed ? ' completed' : '');
+                    const row = document.createElement('div');
+                    row.className = 'todo-task-row';
+
                     const cb = document.createElement('input');
                     cb.type = 'checkbox';
                     cb.checked = !!task.completed;
                     cb.dataset.index = index;
+
                     const span = document.createElement('span');
+                    span.className = 'todo-task-text';
                     span.textContent = task.text;
+
+                    const actions = document.createElement('div');
+                    actions.className = 'todo-task-actions';
+
+                    if (task.estimateMin) {
+                        const estBtn = document.createElement('button');
+                        estBtn.type = 'button';
+                        estBtn.className = 'todo-est-badge';
+                        estBtn.dataset.estMin = task.estimateMin;
+                        estBtn.title = 'Click to start Pomodoro timer for this task';
+                        estBtn.textContent = `~${task.estimateMin}m`;
+                        actions.appendChild(estBtn);
+                    }
+
+                    const hasSubs = Array.isArray(task.subtasks) && task.subtasks.length > 0;
+                    if (hasSubs) {
+                        const togBtn = document.createElement('button');
+                        togBtn.type = 'button';
+                        togBtn.className = 'todo-sub-toggle';
+                        togBtn.dataset.index = index;
+                        togBtn.title = task.subsCollapsed ? 'Show subtasks' : 'Hide subtasks';
+                        togBtn.innerHTML = `<i class="bi ${task.subsCollapsed ? 'bi-chevron-right' : 'bi-chevron-down'}"></i>`;
+                        actions.appendChild(togBtn);
+                    }
+
+                    const aiBtn = document.createElement('button');
+                    aiBtn.type = 'button';
+                    aiBtn.className = 'todo-ai-btn';
+                    aiBtn.dataset.index = index;
+                    aiBtn.title = 'Break into soft steps';
+                    aiBtn.innerHTML = '<i class="bi bi-stars"></i>';
+                    actions.appendChild(aiBtn);
+
                     const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
                     delBtn.className = 'delete-task';
                     delBtn.dataset.index = index;
                     delBtn.title = 'Delete Task';
                     delBtn.innerHTML = '<i class="bi bi-trash"></i>';
-                    li.append(cb, span, delBtn);
+                    actions.appendChild(delBtn);
+
+                    row.append(cb, span, actions);
+                    li.appendChild(row);
+
+                    if (hasSubs) {
+                        const subUl = document.createElement('ul');
+                        subUl.className = 'todo-subtasks' + (task.subsCollapsed ? ' collapsed' : '');
+                        task.subtasks.forEach((sub, sIdx) => {
+                            const subLi = document.createElement('li');
+                            if (sub.completed) subLi.className = 'completed';
+                            const subCb = document.createElement('input');
+                            subCb.type = 'checkbox';
+                            subCb.checked = !!sub.completed;
+                            subCb.dataset.parentIndex = index;
+                            subCb.dataset.subIndex = sIdx;
+                            const subSpan = document.createElement('span');
+                            subSpan.textContent = sub.text;
+                            const subDel = document.createElement('button');
+                            subDel.type = 'button';
+                            subDel.className = 'todo-sub-del';
+                            subDel.dataset.parentIndex = index;
+                            subDel.dataset.subIndex = sIdx;
+                            subDel.title = 'Remove subtask';
+                            subDel.innerHTML = '<i class="bi bi-x"></i>';
+                            subLi.append(subCb, subSpan, subDel);
+                            subUl.appendChild(subLi);
+                        });
+                        li.appendChild(subUl);
+                    }
+
                     todoList.appendChild(li);
                 });
             }
@@ -3012,11 +3473,50 @@
         }
         newTaskForm.addEventListener('submit', (e) => { e.preventDefault(); const text = newTaskInput.value.trim(); if (text) { tasks.push({ text: text, completed: false }); newTaskInput.value = ''; saveTasks(); renderTasks(); } });
         todoList.addEventListener('click', (e) => {
-            const checkbox = e.target.closest('input[type="checkbox"]'); const deleteBtn = e.target.closest('.delete-task');
-            if (checkbox) { tasks[checkbox.dataset.index].completed = checkbox.checked; } 
-            else if (deleteBtn) { tasks.splice(deleteBtn.dataset.index, 1); } 
-            else { const li = e.target.closest('li'); if(li && li.querySelector('input')) { const cb = li.querySelector('input'); cb.checked = !cb.checked; tasks[cb.dataset.index].completed = cb.checked; } }
-            saveTasks(); renderTasks(); 
+            const subDel = e.target.closest('.todo-sub-del');
+            if (subDel) {
+                const pIdx = parseInt(subDel.dataset.parentIndex, 10);
+                const sIdx = parseInt(subDel.dataset.subIndex, 10);
+                tasks[pIdx]?.subtasks?.splice(sIdx, 1);
+                saveTasks(); renderTasks(); return;
+            }
+            const subCb = e.target.closest('.todo-subtasks input[type="checkbox"]');
+            if (subCb) {
+                const pIdx = parseInt(subCb.dataset.parentIndex, 10);
+                const sIdx = parseInt(subCb.dataset.subIndex, 10);
+                if (tasks[pIdx]?.subtasks?.[sIdx]) {
+                    tasks[pIdx].subtasks[sIdx].completed = subCb.checked;
+                    saveTasks(); renderTasks();
+                }
+                return;
+            }
+            const estBtn = e.target.closest('.todo-est-badge');
+            if (estBtn) {
+                window.startFocusWithMinutes?.(parseInt(estBtn.dataset.estMin, 10));
+                return;
+            }
+            const subToggle = e.target.closest('.todo-sub-toggle');
+            if (subToggle) {
+                const idx = parseInt(subToggle.dataset.index, 10);
+                tasks[idx].subsCollapsed = !tasks[idx].subsCollapsed;
+                saveTasks(); renderTasks(); return;
+            }
+            const aiBtn = e.target.closest('.todo-ai-btn');
+            if (aiBtn) {
+                window.runMagicTodoBreakdown?.(parseInt(aiBtn.dataset.index, 10), aiBtn);
+                return;
+            }
+            const checkbox = e.target.closest('input[type="checkbox"]');
+            const deleteBtn = e.target.closest('.delete-task');
+            if (checkbox) { tasks[checkbox.dataset.index].completed = checkbox.checked; }
+            else if (deleteBtn) { tasks.splice(deleteBtn.dataset.index, 1); }
+            else {
+                if (e.target.closest('.todo-subtasks')) return;
+                const li = e.target.closest('li');
+                const cb = li?.querySelector('.todo-task-row input[type="checkbox"]') || li?.querySelector('input[type="checkbox"]');
+                if (cb) { cb.checked = !cb.checked; tasks[cb.dataset.index].completed = cb.checked; }
+            }
+            saveTasks(); renderTasks();
         });
 
         // --- UTILITY: Debounce ---
@@ -3210,16 +3710,27 @@
             {bg:'#1e1e1e',text:'#e0e0e0'} // Dark mode
         ];
 
+        let topNoteZ = 1;
+        function bringNoteToFront(note) {
+            topNoteZ += 1;
+            note.style.zIndex = String(topNoteZ);
+        }
+
         function saveNotes() {
             const noteEls = document.querySelectorAll('.sticky-note');
             const data = [];
             noteEls.forEach(el => {
+                const isMin = el.classList.contains('minimized');
+                const w = isMin ? parseInt(el.dataset.expandedWidth, 10) : parseInt(el.style.width, 10);
+                const h = isMin ? parseInt(el.dataset.expandedHeight, 10) : parseInt(el.style.height, 10);
                 data.push({
                     id: el.dataset.noteId,
                     x: parseInt(el.style.left), y: parseInt(el.style.top),
+                    width: !isNaN(w) && w >= 185 ? w : null,
+                    height: !isNaN(h) && h >= 135 ? h : null,
                     hasHeading: el.classList.contains('has-heading'),
                     heading: el.querySelector('.sticky-note-heading')?.value || '',
-                    minimized: el.classList.contains('minimized'),
+                    minimized: isMin,
                     content: el.querySelector('.sticky-note-body').innerHTML,
                     colorIndex: parseInt(el.dataset.colorIndex) || 0
                 });
@@ -3228,12 +3739,64 @@
         }
 
         function clampNotePosition(note) {
-            const maxX = Math.max(10, window.innerWidth - 235);
-            const maxY = Math.max(10, window.innerHeight - 170);
+            const w = note.offsetWidth || 220;
+            const h = note.offsetHeight || 150;
+            const maxX = Math.max(10, window.innerWidth - w - 10);
+            const maxY = Math.max(10, window.innerHeight - h - 10);
             const x = Math.min(Math.max(10, parseInt(note.style.left, 10) || 120), maxX);
             const y = Math.min(Math.max(10, parseInt(note.style.top, 10) || 120), maxY);
             note.style.left = x + 'px';
             note.style.top = y + 'px';
+        }
+
+        function makeResizable(note, handle) {
+            let startX, startY, startW, startH, resizing = false;
+            const onStart = (e) => {
+                if (note.classList.contains('minimized')) return;
+                resizing = true;
+                bringNoteToFront(note);
+                const rect = note.getBoundingClientRect();
+                startX = e.touches ? e.touches[0].clientX : e.clientX;
+                startY = e.touches ? e.touches[0].clientY : e.clientY;
+                startW = rect.width;
+                startH = rect.height;
+                if (e.cancelable) e.preventDefault();
+                e.stopPropagation();
+            };
+            const onMove = (e) => {
+                if (!resizing) return;
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                const maxW = Math.min(620, window.innerWidth - (parseInt(note.style.left, 10) || 0) - 10);
+                const maxH = window.innerHeight - (parseInt(note.style.top, 10) || 0) - 10;
+                const newW = Math.min(Math.max(185, startW + (cx - startX)), Math.max(185, maxW));
+                const newH = Math.min(Math.max(135, startH + (cy - startY)), Math.max(135, maxH));
+                note.style.width = newW + 'px';
+                note.style.height = newH + 'px';
+                note.dataset.expandedWidth = String(Math.round(newW));
+                note.dataset.expandedHeight = String(Math.round(newH));
+            };
+            const onEnd = () => {
+                if (!resizing) return;
+                resizing = false;
+                clampNotePosition(note);
+                saveNotes();
+            };
+            handle.addEventListener('mousedown', onStart);
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onEnd);
+            handle.addEventListener('touchstart', onStart, { passive: false });
+            document.addEventListener('touchmove', onMove, { passive: false });
+            document.addEventListener('touchend', onEnd);
+            handle.addEventListener('dblclick', (e) => {
+                e.stopPropagation();
+                note.style.width = '';
+                note.style.height = '';
+                delete note.dataset.expandedWidth;
+                delete note.dataset.expandedHeight;
+                clampNotePosition(note);
+                saveNotes();
+            });
         }
 
         function createNote(data = null) {
@@ -3255,25 +3818,43 @@
             note.dataset.colorIndex = colorIndex;
             note.style.left = (data?.x ?? (120 + Math.random() * 300)) + 'px';
             note.style.top = (data?.y ?? (120 + Math.random() * 200)) + 'px';
+            if (data?.width) {
+                note.style.width = data.width + 'px';
+                note.dataset.expandedWidth = String(data.width);
+            }
+            if (data?.height) {
+                note.style.height = data.height + 'px';
+                note.dataset.expandedHeight = String(data.height);
+            }
             note.style.backgroundColor = color.bg;
             note.style.color = color.text;
             note.innerHTML = `
                 <div class="sticky-note-header">
                     <span class="sticky-note-title">📝 Note</span>
                     <div class="note-actions">
+                        ${!isMobile ? `<button class="note-action-btn note-ai-btn pc-ai-only" title="AI Note Helper"><i class="bi bi-stars"></i></button>` : ''}
                         <button class="note-action-btn note-heading-toggle ${hasHeading ? 'active' : ''}" title="${hasHeading ? 'Remove Heading' : 'Add Heading'}"><i class="bi bi-type-h1"></i></button>
                         <button class="note-action-btn note-color-toggle" title="Change Color"><i class="bi bi-palette"></i></button>
                         <button class="note-action-btn note-minimize-btn" title="${isMinimized ? 'Expand Note' : 'Minimize Note'}"><i class="bi ${isMinimized ? 'bi-chevron-down' : 'bi-dash-lg'}"></i></button>
                         <button class="note-action-btn note-delete" title="Delete Note"><i class="bi bi-x-lg"></i></button>
                     </div>
                 </div>
+                ${!isMobile ? `
+                <div class="note-ai-menu pc-ai-only">
+                    <button type="button" data-note-ai="summarize"><i class="bi bi-list-ul"></i> Summarize</button>
+                    <button type="button" data-note-ai="cleanup"><i class="bi bi-magic"></i> Clean up</button>
+                    <button type="button" data-note-ai="totasks"><i class="bi bi-check2-square"></i> Send to Tasks</button>
+                </div>` : ''}
                 <div class="note-color-picker">
                     ${noteColors.map((c, i) => `<div class="note-color-swatch" data-color-index="${i}" style="background:${c.bg}"></div>`).join('')}
                 </div>
                 <input type="text" class="sticky-note-heading" placeholder="Heading..." maxlength="40">
                 <div class="sticky-note-body" contenteditable="true">${data?.content || 'Type here...'}</div>
+                <div class="note-resize-handle" title="Drag to resize · Double-click to reset"></div>
             `;
             container.appendChild(note);
+            bringNoteToFront(note);
+            note.addEventListener('mousedown', () => bringNoteToFront(note));
 
             const titleEl = note.querySelector('.sticky-note-title');
             const headingInput = note.querySelector('.sticky-note-heading');
@@ -3298,6 +3879,7 @@
                 icon.className = `bi ${min ? 'bi-chevron-down' : 'bi-dash-lg'}`;
                 minimizeBtn.title = min ? 'Expand Note' : 'Minimize Note';
                 if (min) note.querySelector('.note-color-picker').classList.remove('show');
+                else clampNotePosition(note);
                 updateNoteHeaderTitle();
                 saveNotes();
             }
@@ -3305,6 +3887,7 @@
             updateNoteHeaderTitle();
             clampNotePosition(note);
             makeDraggable(note);
+            makeResizable(note, note.querySelector('.note-resize-handle'));
 
             headingToggleBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -3352,8 +3935,27 @@
             // Color picker toggle
             note.querySelector('.note-color-toggle').addEventListener('click', (e) => {
                 e.stopPropagation();
+                note.querySelector('.note-ai-menu')?.classList.remove('show');
                 note.querySelector('.note-color-picker').classList.toggle('show');
             });
+            // PC AI helper menu
+            const noteAiBtn = note.querySelector('.note-ai-btn');
+            const noteAiMenu = note.querySelector('.note-ai-menu');
+            if (noteAiBtn && noteAiMenu) {
+                noteAiBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    note.querySelector('.note-color-picker').classList.remove('show');
+                    noteAiMenu.classList.toggle('show');
+                });
+                noteAiMenu.addEventListener('click', (e) => {
+                    const actionBtn = e.target.closest('button[data-note-ai]');
+                    if (!actionBtn) return;
+                    e.stopPropagation();
+                    noteAiMenu.classList.remove('show');
+                    if (note.classList.contains('minimized')) toggleNoteMinimize(false);
+                    window.runNoteAiAction?.(note, bodyEl, actionBtn.dataset.noteAi);
+                });
+            }
             // Color swatch click
             note.querySelector('.note-color-picker').addEventListener('click', (e) => {
                 const swatch = e.target.closest('.note-color-swatch');
@@ -3370,9 +3972,12 @@
             note.querySelector('.note-delete').addEventListener('click', () => { note.remove(); saveNotes(); });
             // Save on content edit
             bodyEl.addEventListener('input', debounce(saveNotes, 500));
-            // Close color picker on outside click
+            // Close color picker & AI menu on outside click
             document.addEventListener('click', (e) => {
-                if (!note.contains(e.target)) note.querySelector('.note-color-picker')?.classList.remove('show');
+                if (!note.contains(e.target)) {
+                    note.querySelector('.note-color-picker')?.classList.remove('show');
+                    note.querySelector('.note-ai-menu')?.classList.remove('show');
+                }
             });
             if (!data) saveNotes();
             return note;
@@ -3388,7 +3993,7 @@
                 const cx = e.touches ? e.touches[0].clientX : e.clientX;
                 const cy = e.touches ? e.touches[0].clientY : e.clientY;
                 offX = cx - rect.left; offY = cy - rect.top;
-                el.style.zIndex = '13';
+                bringNoteToFront(el);
                 if (e.cancelable) e.preventDefault();
             };
             const onMove = (e) => {
@@ -3400,7 +4005,7 @@
             };
             const onEnd = () => {
                 if (!dragging) return;
-                dragging = false; el.style.zIndex = '12'; saveNotes();
+                dragging = false; clampNotePosition(el); saveNotes();
             };
             header.addEventListener('mousedown', onStart);
             document.addEventListener('mousemove', onMove);
@@ -4153,7 +4758,17 @@
                 stationsList.appendChild(card);
             });
             
-            // Expose a way to stop or mute radio from outside
+            // Expose a way to stop, mute, duck, or drive radio from Vibe DJ
+            window.getRadioStationsList = () => lofiStations.map((s, i) => ({ index: i, name: s.name, desc: s.desc }));
+            window.playRadioStationByIndex = (idx) => {
+                if (idx < 0 || idx >= lofiStations.length) return;
+                if (window.stopTracksPlayback) window.stopTracksPlayback();
+                window.currentMusicMode = 'radio';
+                document.getElementById('radio-player-bar').classList.remove('tracks-mode');
+                document.getElementById('rp-shuffle').style.display = 'none';
+                document.getElementById('rp-timeline-container').style.display = 'none';
+                playStation(idx);
+            };
             window.stopRadioPlayback = () => {
                 if (!radioAudio.paused) {
                     radioAudio.pause();
@@ -4974,6 +5589,494 @@
 
         const savedSceneIndex = parseInt(localStorage.getItem('lastSceneIndex'), 10);
         switchScene(!isNaN(savedSceneIndex) && scenes[savedSceneIndex] ? savedSceneIndex : 0);
+
+        // ============================================================
+        //  PC-ONLY LOCAL AI ENGINE (Tier 1: Chrome AI · Tier 2: Opt-in WebLLM)
+        // ============================================================
+        (function initLocalAI() {
+            if (isMobile) return; // Strictly PC-only; zero overhead on mobile
+
+            const statusEl = document.getElementById('ai-engine-status');
+            const statusDot = document.getElementById('ai-engine-dot');
+            const btnDot = document.getElementById('ai-btn-dot');
+            const browserPill = document.getElementById('ai-browser-pill');
+            const noteEl = document.getElementById('ai-engine-note');
+            const offlineControls = document.getElementById('ai-offline-controls');
+            const modelSelect = document.getElementById('ai-model-select');
+            const downloadBtn = document.getElementById('ai-download-btn');
+            const deleteBtn = document.getElementById('ai-delete-btn');
+            const progressWrap = document.getElementById('ai-progress-wrap');
+            const progressFill = document.getElementById('ai-progress-fill');
+            const progressText = document.getElementById('ai-progress-text');
+
+            let activeBackend = 'none'; // 'chrome' | 'webllm' | 'none'
+            let webllmEngine = null;
+            let isDownloading = false;
+
+            const DEFAULT_WEBLLM_MODEL = 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC';
+            let loadedModelId = null;
+            const savedModel = localStorage.getItem('lofiAiWebllmModel');
+            if (savedModel && modelSelect && Array.from(modelSelect.options).some(o => o.value === savedModel)) {
+                modelSelect.value = savedModel;
+            } else if (modelSelect) {
+                modelSelect.value = DEFAULT_WEBLLM_MODEL;
+            }
+
+            function setAiStatus(text, stateClass, desc = '') {
+                if (statusEl) statusEl.textContent = text;
+                if (statusDot) statusDot.className = 'ai-status-dot' + (stateClass ? ' ' + stateClass : '');
+                if (btnDot) btnDot.className = 'ai-status-dot' + (stateClass ? ' ' + stateClass : '');
+                if (noteEl) {
+                    noteEl.textContent = desc || '';
+                    noteEl.style.display = desc ? 'block' : 'none';
+                }
+            }
+
+            async function detectBrowserName() {
+                const ua = navigator.userAgent || '';
+                let isBrave = false;
+                try { if (navigator.brave && typeof navigator.brave.isBrave === 'function') isBrave = await navigator.brave.isBrave(); } catch {}
+                if (isBrave) return { name: 'Brave', isChrome: false };
+                if (/Edg\//i.test(ua)) return { name: 'Edge', isChrome: false };
+                if (/OPR\//i.test(ua)) return { name: 'Opera', isChrome: false };
+                if (/Firefox\//i.test(ua)) return { name: 'Firefox', isChrome: false };
+                if (/Chrome\//i.test(ua)) {
+                    const brands = navigator.userAgentData?.brands || [];
+                    const hasChromeBrand = brands.length === 0 || brands.some(b => /Google Chrome/i.test(b.brand));
+                    return { name: hasChromeBrand ? 'Chrome' : 'Chromium', isChrome: hasChromeBrand };
+                }
+                if (/Safari\//i.test(ua)) return { name: 'Safari', isChrome: false };
+                return { name: 'PC Browser', isChrome: false };
+            }
+
+            async function detectChromeBuiltInAI() {
+                try {
+                    if (typeof window.LanguageModel !== 'undefined' && window.LanguageModel.availability) {
+                        const avail = await window.LanguageModel.availability();
+                        return { api: 'modern', status: avail }; // 'available' | 'downloadable' | 'downloading' | 'unavailable'
+                    }
+                    if (window.ai?.languageModel?.capabilities) {
+                        const caps = await window.ai.languageModel.capabilities();
+                        return { api: 'legacy', status: caps.available }; // 'readily' | 'after-download' | 'no'
+                    }
+                } catch {}
+                return null;
+            }
+
+            async function loadWebLLM(modelId, autoLoad = false) {
+                if (isDownloading) return false;
+                if (!navigator.gpu) {
+                    setAiStatus('WebGPU unavailable', '', 'Your browser/GPU does not support WebGPU for offline AI. Use Chrome 138+ with Built-in AI enabled.');
+                    return false;
+                }
+                isDownloading = true;
+                if (downloadBtn) downloadBtn.disabled = true;
+                if (modelSelect) modelSelect.disabled = true;
+                progressWrap?.classList.add('show');
+                setAiStatus(autoLoad ? 'Loading cached AI…' : 'Downloading Offline AI…', 'loading');
+
+                try {
+                    const webllm = await import('https://esm.run/@mlc-ai/web-llm');
+                    webllmEngine = await webllm.CreateMLCEngine(modelId, {
+                        initProgressCallback: (report) => {
+                            const pct = Math.round((report.progress || 0) * 100);
+                            if (progressFill) progressFill.style.width = `${pct}%`;
+                            if (progressText) progressText.textContent = report.text || `Loading model… ${pct}%`;
+                        }
+                    });
+                    activeBackend = 'webllm';
+                    loadedModelId = modelId;
+                    localStorage.setItem('lofiAiOfflineEnabled', 'true');
+                    localStorage.setItem('lofiAiWebllmModel', modelId);
+                    progressWrap?.classList.remove('show');
+                    if (deleteBtn) deleteBtn.style.display = 'inline-flex';
+                    if (downloadBtn) {
+                        downloadBtn.textContent = 'Download Offline AI';
+                        downloadBtn.style.display = 'none';
+                    }
+                    setAiStatus('Offline AI ready', 'ready', '');
+                    if (!autoLoad) showNotification('Offline AI downloaded & ready!', '✨');
+                    return true;
+                } catch (err) {
+                    console.error('WebLLM load failed:', err);
+                    progressWrap?.classList.remove('show');
+                    setAiStatus('Download failed', '', 'Could not load the offline WebGPU model. Check your internet connection or GPU support.');
+                    if (!autoLoad) showNotification('Could not download offline AI', '⚠️');
+                    return false;
+                } finally {
+                    isDownloading = false;
+                    if (downloadBtn) downloadBtn.disabled = false;
+                    if (modelSelect) modelSelect.disabled = false;
+                }
+            }
+
+            async function deleteOfflineAiCache() {
+                try {
+                    if (webllmEngine?.unload) await webllmEngine.unload();
+                } catch {}
+                webllmEngine = null;
+                localStorage.removeItem('lofiAiOfflineEnabled');
+                try {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.filter(k => /webllm|mlc/i.test(k)).map(k => caches.delete(k)));
+                } catch {}
+                if (activeBackend === 'webllm') activeBackend = 'none';
+                loadedModelId = null;
+                if (deleteBtn) deleteBtn.style.display = 'none';
+                if (downloadBtn) {
+                    downloadBtn.textContent = 'Download Offline AI';
+                    downloadBtn.style.display = 'inline-flex';
+                }
+                setAiStatus('Model removed', '', 'Optional offline model below');
+                showNotification('Offline AI cache cleared', '🗑️');
+            }
+
+            async function initializeEngineDetection() {
+                const browser = await detectBrowserName();
+                if (browserPill) browserPill.textContent = browser.name;
+
+                // Tier 1: Chrome Built-in AI (Zero download from our site)
+                if (browser.isChrome) {
+                    const chromeAI = await detectChromeBuiltInAI();
+                    if (chromeAI && (chromeAI.status === 'available' || chromeAI.status === 'readily')) {
+                        activeBackend = 'chrome';
+                        if (offlineControls) offlineControls.style.display = 'none';
+                        setAiStatus('Chrome detected', 'ready', '');
+                        return;
+                    }
+                    if (chromeAI && (chromeAI.status === 'downloadable' || chromeAI.status === 'after-download')) {
+                        if (offlineControls) offlineControls.style.display = 'flex';
+                        setAiStatus('Chrome detected', '', 'Optional offline model below');
+                    } else {
+                        if (offlineControls) offlineControls.style.display = 'flex';
+                        setAiStatus('Chrome detected', '', 'Optional offline model below');
+                    }
+                } else {
+                    // Non-Chrome PC browser -> offer opt-in Tier 2 WebLLM
+                    if (offlineControls) offlineControls.style.display = 'flex';
+                    if (navigator.gpu) {
+                        setAiStatus(`${browser.name} detected`, '', 'Optional offline model below');
+                    } else {
+                        setAiStatus('Unavailable', '', 'Needs Chrome or WebGPU');
+                        if (downloadBtn) downloadBtn.disabled = true;
+                    }
+                }
+
+                // Auto-load Tier 2 ONLY if user previously opted in & downloaded
+                if (localStorage.getItem('lofiAiOfflineEnabled') === 'true' && navigator.gpu) {
+                    if (deleteBtn) deleteBtn.style.display = 'inline-flex';
+                    if (downloadBtn) downloadBtn.style.display = 'none';
+                    loadWebLLM(modelSelect?.value || DEFAULT_WEBLLM_MODEL, true);
+                }
+            }
+
+            if (modelSelect) {
+                modelSelect.addEventListener('change', () => {
+                    if (!downloadBtn || isDownloading) return;
+                    if (activeBackend === 'webllm' && loadedModelId && modelSelect.value !== loadedModelId) {
+                        downloadBtn.textContent = 'Switch Model';
+                        downloadBtn.style.display = 'inline-flex';
+                    } else if (activeBackend === 'webllm' && loadedModelId === modelSelect.value) {
+                        downloadBtn.style.display = 'none';
+                    } else {
+                        downloadBtn.textContent = 'Download Offline AI';
+                        downloadBtn.style.display = 'inline-flex';
+                    }
+                });
+            }
+            if (downloadBtn) {
+                downloadBtn.addEventListener('click', () => {
+                    loadWebLLM(modelSelect?.value || DEFAULT_WEBLLM_MODEL, false);
+                });
+            }
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', deleteOfflineAiCache);
+            }
+            document.getElementById('ai-panel-close')?.addEventListener('click', () => closeAllPanels());
+
+            // Tab switching inside #ai-panel
+            document.querySelectorAll('.ai-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.ai-tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.ai-tab-pane').forEach(p => p.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById(`ai-tab-${btn.dataset.aiTab}`)?.classList.add('active');
+                });
+            });
+            document.querySelectorAll('.ai-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const inp = document.getElementById('ai-vibedj-input');
+                    if (inp) inp.value = chip.dataset.vibe || '';
+                });
+            });
+
+            async function ensureReadyBackend() {
+                if (activeBackend === 'chrome' || activeBackend === 'webllm') return true;
+                // Open AI setup panel so user sees Chrome AI / optional Offline AI download
+                Object.values(panels).forEach(p => { p.panel.classList.remove('active'); p.btn.classList.remove('active'); });
+                if (panels.ai) {
+                    panels.ai.panel.classList.add('active');
+                    panels.ai.btn.classList.add('active');
+                }
+                showNotification('Enable Chrome AI or download Offline AI first', '✨', 5000);
+                return false;
+            }
+
+            async function runPrompt(systemPrompt, userPrompt) {
+                if (activeBackend === 'chrome') {
+                    const session = window.LanguageModel?.create
+                        ? await window.LanguageModel.create({ initialPrompts: [{ role: 'system', content: systemPrompt }] })
+                        : await window.ai.languageModel.create({ systemPrompt });
+                    try {
+                        return await session.prompt(userPrompt);
+                    } finally {
+                        try { session.destroy?.(); } catch {}
+                    }
+                }
+                if (activeBackend === 'webllm' && webllmEngine) {
+                    const isQwen3 = /Qwen3/i.test(loadedModelId || modelSelect?.value || '');
+                    const finalUserPrompt = isQwen3 ? `${userPrompt}\n/no_think` : userPrompt;
+                    const reply = await webllmEngine.chat.completions.create({
+                        messages: [
+                            { role: 'system', content: systemPrompt },
+                            { role: 'user', content: finalUserPrompt }
+                        ],
+                        temperature: 0.4,
+                        max_tokens: isQwen3 ? 650 : 450
+                    });
+                    const rawText = reply?.choices?.[0]?.message?.content || '';
+                    return rawText.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/i, '').trim();
+                }
+                throw new Error('No active AI backend');
+            }
+
+            function parseAiJson(raw) {
+                if (!raw) return null;
+                const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
+                try { return JSON.parse(cleaned); } catch {}
+                const start = cleaned.indexOf('{');
+                const end = cleaned.lastIndexOf('}');
+                if (start !== -1 && end > start) {
+                    try { return JSON.parse(cleaned.slice(start, end + 1)); } catch {}
+                }
+                return null;
+            }
+
+            // 1. Magic ToDo (Goblin Tools style)
+            window.runMagicTodoBreakdown = async (taskIndex, btnEl) => {
+                const task = tasks[taskIndex];
+                if (!task) return;
+                if (!(await ensureReadyBackend())) return;
+
+                btnEl?.classList.add('spinning');
+                if (btnEl) btnEl.disabled = true;
+                const stepGoal = magicTodoSpice === 1 ? '3 concise steps' : (magicTodoSpice === 3 ? '6 to 7 tiny, ultra-specific micro-steps' : '4 to 5 clear actionable steps');
+                const sys = `You are a task-breakdown assistant like Goblin Tools Magic ToDo. Break the user's task into ${stepGoal} and estimate total minutes. Respond ONLY with valid JSON: {"estimateMin": 25, "steps": ["step 1", "step 2"]}.`;
+
+                try {
+                    const raw = await runPrompt(sys, `Task: ${task.text}`);
+                    const parsed = parseAiJson(raw);
+                    let steps = [];
+                    let est = null;
+                    if (parsed && Array.isArray(parsed.steps)) {
+                        steps = parsed.steps.map(s => String(s).trim()).filter(Boolean).slice(0, 8);
+                        est = parseInt(parsed.estimateMin, 10);
+                    } else {
+                        // Line-split fallback if small model returns bullets instead of JSON
+                        steps = String(raw).split('\n')
+                            .map(l => l.replace(/^[\-\*\d\.\)\s]+/, '').trim())
+                            .filter(l => l.length > 2 && l.length < 120)
+                            .slice(0, 7);
+                    }
+                    if (!steps.length) {
+                        showNotification('Could not break down task — try again', '⚠️');
+                        return;
+                    }
+                    task.subtasks = steps.map(s => ({ text: s, completed: false }));
+                    task.subsCollapsed = false;
+                    if (!isNaN(est) && est >= 5 && est <= 180) task.estimateMin = est;
+                    saveTasks();
+                    renderTasks();
+                    showNotification(`Broke into ${steps.length} steps!`, '✨');
+                } catch (err) {
+                    console.error('Magic ToDo error:', err);
+                    showNotification('AI breakdown failed — try again', '⚠️');
+                } finally {
+                    btnEl?.classList.remove('spinning');
+                    if (btnEl) btnEl.disabled = false;
+                }
+            };
+
+            // 2. Brain-Dump -> Tasks & Reminders
+            const bdBtn = document.getElementById('ai-braindump-btn');
+            const bdInput = document.getElementById('ai-braindump-input');
+            const bdResult = document.getElementById('ai-braindump-result');
+            if (bdBtn && bdInput && bdResult) {
+                bdBtn.addEventListener('click', async () => {
+                    const text = bdInput.value.trim();
+                    if (!text) return;
+                    if (!(await ensureReadyBackend())) return;
+
+                    bdBtn.disabled = true;
+                    bdBtn.textContent = '✨ Organizing…';
+                    bdResult.classList.remove('show');
+
+                    const today = getTodayDateStr();
+                    const sys = `Extract actionable to-do tasks and timed reminders from the user's brain-dump. Today's date is ${today}. Respond ONLY with valid JSON: {"tasks": ["task text"], "alarms": [{"date": "YYYY-MM-DD", "time": "HH:MM", "text": "reminder text"}]}. Use 24-hour HH:MM format. If no time is mentioned, put it in tasks.`;
+                    try {
+                        const raw = await runPrompt(sys, text);
+                        const parsed = parseAiJson(raw);
+                        if (!parsed) {
+                            bdResult.textContent = 'Could not parse AI output. Try phrasing it a bit more clearly.';
+                            bdResult.classList.add('show');
+                            return;
+                        }
+                        const newTasks = Array.isArray(parsed.tasks) ? parsed.tasks.map(t => String(t).trim()).filter(Boolean) : [];
+                        const newAlarms = Array.isArray(parsed.alarms) ? parsed.alarms.filter(a => a && a.text && /^\d{2}:\d{2}$/.test(String(a.time || '').trim())) : [];
+
+                        newTasks.forEach(t => tasks.push({ text: t, completed: false }));
+                        if (newTasks.length) { saveTasks(); renderTasks(); }
+
+                        newAlarms.forEach(a => alarms.push({
+                            date: /^\d{4}-\d{2}-\d{2}$/.test(String(a.date || '')) ? a.date : today,
+                            time: String(a.time).trim(),
+                            text: String(a.text).trim(),
+                            triggered: false
+                        }));
+                        if (newAlarms.length) {
+                            alarms.sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.time.localeCompare(b.time));
+                            saveAlarms();
+                            renderAlarms();
+                        }
+
+                        bdResult.textContent = `✅ Added ${newTasks.length} task${newTasks.length === 1 ? '' : 's'} and ${newAlarms.length} reminder${newAlarms.length === 1 ? '' : 's'}.`;
+                        bdResult.classList.add('show');
+                        bdInput.value = '';
+                        if (newTasks.length || newAlarms.length) showNotification(`Added ${newTasks.length} tasks, ${newAlarms.length} reminders`, '🧠');
+                    } catch (err) {
+                        console.error('Brain-Dump error:', err);
+                        bdResult.textContent = 'Error running local AI. Please try again.';
+                        bdResult.classList.add('show');
+                    } finally {
+                        bdBtn.disabled = false;
+                        bdBtn.textContent = '✨ Extract Tasks & Reminders';
+                    }
+                });
+            }
+
+            // 3. Smart Vibe DJ (Scene + Ambience + Radio)
+            const vibeBtn = document.getElementById('ai-vibedj-btn');
+            const vibeInput = document.getElementById('ai-vibedj-input');
+            const vibeResult = document.getElementById('ai-vibedj-result');
+            if (vibeBtn && vibeInput && vibeResult) {
+                vibeBtn.addEventListener('click', async () => {
+                    const mood = vibeInput.value.trim();
+                    if (!mood) return;
+                    if (!(await ensureReadyBackend())) return;
+
+                    vibeBtn.disabled = true;
+                    vibeBtn.textContent = '✨ Mixing Vibe…';
+                    vibeResult.classList.remove('show');
+
+                    const sceneList = scenes.map((s, i) => `${i}:${s.name}`).join(', ');
+                    const ambList = ambienceSounds.map(a => a.id).join(', ');
+                    const stationList = (window.getRadioStationsList?.() || []).map(s => `${s.index}:${s.name}`).join(', ');
+                    const sys = `You are Lofi Desk's Vibe DJ. Choose the best matching scene index, 1-3 ambience sound IDs, and radio station index for the user's mood. Available scenes: [${sceneList}]. Available ambienceIds: [${ambList}]. Available stations: [${stationList}]. Respond ONLY with valid JSON: {"sceneIndex": 0, "ambienceIds": ["rain"], "stationIndex": 0, "reason": "short sentence"}.`;
+
+                    try {
+                        const raw = await runPrompt(sys, `Mood: ${mood}`);
+                        const parsed = parseAiJson(raw);
+                        if (!parsed || typeof parsed.sceneIndex !== 'number') {
+                            vibeResult.textContent = 'Could not pick a vibe. Try a simpler mood description.';
+                            vibeResult.classList.add('show');
+                            return;
+                        }
+                        const sIdx = Math.max(0, Math.min(scenes.length - 1, Math.round(parsed.sceneIndex)));
+                        switchScene(sIdx);
+
+                        const validIds = new Set(ambienceSounds.map(a => a.id));
+                        const pickedAmb = Array.isArray(parsed.ambienceIds) ? parsed.ambienceIds.filter(id => validIds.has(id)).slice(0, 3) : [];
+                        if (pickedAmb.length) {
+                            Object.keys(audioPlayers).forEach(id => {
+                                const btn = document.querySelector(`.play-pause-btn[data-sound='${id}']`);
+                                if (!btn) return;
+                                const isOn = btn.classList.contains('active');
+                                const wantOn = pickedAmb.includes(id);
+                                if (isOn !== wantOn) btn.click();
+                            });
+                        }
+
+                        const stations = window.getRadioStationsList?.() || [];
+                        const stIdx = typeof parsed.stationIndex === 'number' ? Math.max(0, Math.min(stations.length - 1, Math.round(parsed.stationIndex))) : 0;
+                        window.playRadioStationByIndex?.(stIdx);
+
+                        const chosenScene = scenes[sIdx]?.name || 'Scene';
+                        const chosenStation = stations[stIdx]?.name || 'Radio';
+                        vibeResult.textContent = `🎧 Set to ${chosenScene} · ${chosenStation}${pickedAmb.length ? ` · [${pickedAmb.join(', ')}]` : ''}${parsed.reason ? ` — ${parsed.reason}` : ''}`;
+                        vibeResult.classList.add('show');
+                        showNotification(`Vibe set: ${chosenScene}`, '🎧');
+                    } catch (err) {
+                        console.error('Vibe DJ error:', err);
+                        vibeResult.textContent = 'Error picking vibe. Please try again.';
+                        vibeResult.classList.add('show');
+                    } finally {
+                        vibeBtn.disabled = false;
+                        vibeBtn.textContent = '✨ Set My Vibe';
+                    }
+                });
+            }
+
+            // 4. Sticky Note AI Helper
+            window.runNoteAiAction = async (noteEl, bodyEl, action) => {
+                const text = (bodyEl.innerText || bodyEl.textContent || '').trim();
+                if (!text || text === 'Type here...') {
+                    showNotification('Write something in the note first!', '📝');
+                    return;
+                }
+                if (!(await ensureReadyBackend())) return;
+
+                showNotification('Thinking…', '✨', 3000);
+                try {
+                    if (action === 'summarize') {
+                        const sys = 'Summarize the user note into 2 to 4 very short bullet points. Plain text only.';
+                        const out = await runPrompt(sys, text);
+                        if (out.trim()) {
+                            bodyEl.innerText = out.trim();
+                            saveNotes();
+                            showNotification('Note summarized', '✨');
+                        }
+                    } else if (action === 'cleanup') {
+                        const sys = 'Fix spelling, grammar, and clarity of the user note while preserving its meaning and keeping it concise. Return only the cleaned text.';
+                        const out = await runPrompt(sys, text);
+                        if (out.trim()) {
+                            bodyEl.innerText = out.trim();
+                            saveNotes();
+                            showNotification('Note cleaned up', '✨');
+                        }
+                    } else if (action === 'totasks') {
+                        const sys = 'Extract concise actionable to-do items from the note. Respond ONLY with valid JSON: {"tasks": ["task 1", "task 2"]}.';
+                        const raw = await runPrompt(sys, text);
+                        const parsed = parseAiJson(raw);
+                        const items = parsed && Array.isArray(parsed.tasks)
+                            ? parsed.tasks.map(t => String(t).trim()).filter(Boolean)
+                            : String(raw).split('\n').map(l => l.replace(/^[\-\*\d\.\)\s]+/, '').trim()).filter(Boolean).slice(0, 6);
+                        if (!items.length) {
+                            showNotification('No tasks found in this note', '📝');
+                            return;
+                        }
+                        items.forEach(t => tasks.push({ text: t, completed: false }));
+                        saveTasks();
+                        renderTasks();
+                        showNotification(`Sent ${items.length} task${items.length === 1 ? '' : 's'} to My Tasks`, '✅');
+                    }
+                } catch (err) {
+                    console.error('Note AI error:', err);
+                    showNotification('AI action failed — try again', '⚠️');
+                }
+            };
+
+            initializeEngineDetection();
+        })();
 
     });
     </script>
