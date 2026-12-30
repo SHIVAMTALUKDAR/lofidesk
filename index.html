@@ -2508,6 +2508,7 @@
             <div class="ai-offline-controls" id="ai-offline-controls" style="display:none;">
                 <select id="ai-model-select" title="Choose offline AI model">
                     <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC" selected>Smart · Qwen 2.5 1.5B (~900 MB)</option>
+                    <option value="Qwen3-0.6B-q4f16_1-MLC">Fast · Qwen 3 0.6B (~350 MB)</option>
                     <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Super Smart · Llama 3.2 3B (~1.8 GB)</option>
                 </select>
                 <button type="button" class="ai-action-btn" id="ai-download-btn">Download Offline AI</button>
@@ -5835,17 +5836,30 @@
                 }
                 if (activeBackend === 'webllm' && webllmEngine) {
                     const isQwen3 = /Qwen3/i.test(loadedModelId || modelSelect?.value || '');
-                    const finalUserPrompt = isQwen3 ? `${userPrompt}\n/no_think` : userPrompt;
-                    const reply = await webllmEngine.chat.completions.create({
+                    const finalUserPrompt = isQwen3 ? `${userPrompt} /no_think` : userPrompt;
+                    const req = {
                         messages: [
                             { role: 'system', content: systemPrompt },
                             { role: 'user', content: finalUserPrompt }
                         ],
-                        temperature: 0.4,
-                        max_tokens: isQwen3 ? 650 : 450
-                    });
+                        temperature: isQwen3 ? 0.6 : 0.4,
+                        max_tokens: isQwen3 ? 1024 : 450
+                    };
+                    if (isQwen3) {
+                        req.top_p = 0.8;
+                        req.extra_body = { enable_thinking: false };
+                    }
+                    const reply = await webllmEngine.chat.completions.create(req);
                     const rawText = reply?.choices?.[0]?.message?.content || '';
-                    return rawText.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/i, '').trim();
+                    let cleaned = rawText.replace(/<think>[\s\S]*?<\/think>/gi, '');
+                    if (/<\/think>/i.test(cleaned)) {
+                        cleaned = cleaned.split(/<\/think>/i).pop();
+                    }
+                    cleaned = cleaned.replace(/<think>[\s\S]*$/i, '').trim();
+                    if (!cleaned && rawText) {
+                        console.warn('[LofiAI] Output was stripped completely (stuck in <think>):', rawText);
+                    }
+                    return cleaned;
                 }
                 throw new Error('No active AI backend');
             }
@@ -5853,11 +5867,15 @@
             function parseAiJson(raw) {
                 if (!raw) return null;
                 const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
-                try { return JSON.parse(cleaned); } catch {}
+                const candidates = [cleaned];
                 const start = cleaned.indexOf('{');
                 const end = cleaned.lastIndexOf('}');
                 if (start !== -1 && end > start) {
-                    try { return JSON.parse(cleaned.slice(start, end + 1)); } catch {}
+                    candidates.push(cleaned.slice(start, end + 1));
+                }
+                for (const c of candidates) {
+                    try { return JSON.parse(c); } catch {}
+                    try { return JSON.parse(c.replace(/,\s*([}\]])/g, '$1')); } catch {}
                 }
                 return null;
             }
@@ -5927,6 +5945,7 @@
                         const raw = await runPrompt(sys, text);
                         const parsed = parseAiJson(raw);
                         if (!parsed) {
+                            console.warn('[LofiAI] Brain-Dump unparseable output:', raw);
                             bdResult.textContent = 'Could not parse AI output. Try phrasing it a bit more clearly.';
                             bdResult.classList.add('show');
                             return;
@@ -5987,6 +6006,7 @@
                         const raw = await runPrompt(sys, `Mood: ${mood}`);
                         const parsed = parseAiJson(raw);
                         if (!parsed || typeof parsed.sceneIndex !== 'number') {
+                            console.warn('[LofiAI] Vibe DJ unparseable output:', raw);
                             vibeResult.textContent = 'Could not pick a vibe. Try a simpler mood description.';
                             vibeResult.classList.add('show');
                             return;
